@@ -111,7 +111,7 @@ pageTP.BackgroundTransparency = 1
 pageTP.Parent = scroll
 
 local pageWalk = Instance.new("Frame")
-pageWalk.Size = UDim2.new(1, -8, 0, 300)
+pageWalk.Size = UDim2.new(1, -8, 0, 340)
 pageWalk.BackgroundTransparency = 1
 pageWalk.Visible = false
 pageWalk.Parent = scroll
@@ -374,9 +374,35 @@ pathSlotPlus.TextSize = 12
 pathSlotPlus.Parent = pageWalk
 Instance.new("UICorner", pathSlotPlus).CornerRadius = UDim.new(0, 6)
 
+-- Rename di halaman Walk
+local pathRenameBox = Instance.new("TextBox")
+pathRenameBox.Size = UDim2.new(0, 110, 0, 28)
+pathRenameBox.Position = UDim2.new(0, 6, 0, 90)
+pathRenameBox.PlaceholderText = "Name..."
+pathRenameBox.Text = ""
+pathRenameBox.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+pathRenameBox.TextColor3 = Color3.new(1, 1, 1)
+pathRenameBox.Font = Enum.Font.Gotham
+pathRenameBox.TextSize = 12
+pathRenameBox.ClearTextOnFocus = false
+pathRenameBox.Parent = pageWalk
+Instance.new("UICorner", pathRenameBox).CornerRadius = UDim.new(0, 6)
+
+local pathRenameBtn = Instance.new("TextButton")
+pathRenameBtn.Size = UDim2.new(0, 90, 0, 28)
+pathRenameBtn.Position = UDim2.new(0, 124, 0, 90)
+pathRenameBtn.Text = "Rename"
+pathRenameBtn.BackgroundColor3 = Color3.fromRGB(90, 70, 160)
+pathRenameBtn.TextColor3 = Color3.new(1, 1, 1)
+pathRenameBtn.Font = Enum.Font.GothamBold
+pathRenameBtn.TextSize = 11
+pathRenameBtn.Parent = pageWalk
+Instance.new("UICorner", pathRenameBtn).CornerRadius = UDim.new(0, 6)
+
+-- Tombol Record/Stop digabung
 local recordBtn = Instance.new("TextButton")
-recordBtn.Size = UDim2.new(0, 100, 0, 36)
-recordBtn.Position = UDim2.new(0, 6, 0, 92)
+recordBtn.Size = UDim2.new(0, 208, 0, 36)
+recordBtn.Position = UDim2.new(0, 6, 0, 130)
 recordBtn.Text = "Record"
 recordBtn.BackgroundColor3 = Color3.fromRGB(160, 50, 50)
 recordBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -385,20 +411,9 @@ recordBtn.TextSize = 13
 recordBtn.Parent = pageWalk
 Instance.new("UICorner", recordBtn).CornerRadius = UDim.new(0, 6)
 
-local stopBtn = Instance.new("TextButton")
-stopBtn.Size = UDim2.new(0, 100, 0, 36)
-stopBtn.Position = UDim2.new(0, 114, 0, 92)
-stopBtn.Text = "Stop"
-stopBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
-stopBtn.TextColor3 = Color3.new(1, 1, 1)
-stopBtn.Font = Enum.Font.GothamBold
-stopBtn.TextSize = 13
-stopBtn.Parent = pageWalk
-Instance.new("UICorner", stopBtn).CornerRadius = UDim.new(0, 6)
-
 local playBtn = Instance.new("TextButton")
 playBtn.Size = UDim2.new(0, 100, 0, 36)
-playBtn.Position = UDim2.new(0, 6, 0, 138)
+playBtn.Position = UDim2.new(0, 6, 0, 176)
 playBtn.Text = "Play"
 playBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 70)
 playBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -409,7 +424,7 @@ Instance.new("UICorner", playBtn).CornerRadius = UDim.new(0, 6)
 
 local loopBtn = Instance.new("TextButton")
 loopBtn.Size = UDim2.new(0, 100, 0, 36)
-loopBtn.Position = UDim2.new(0, 114, 0, 138)
+loopBtn.Position = UDim2.new(0, 114, 0, 176)
 loopBtn.Text = "Loop : OFF"
 loopBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
 loopBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -420,7 +435,7 @@ Instance.new("UICorner", loopBtn).CornerRadius = UDim.new(0, 6)
 
 local clearPathBtn = Instance.new("TextButton")
 clearPathBtn.Size = UDim2.new(0, 208, 0, 34)
-clearPathBtn.Position = UDim2.new(0, 6, 0, 186)
+clearPathBtn.Position = UDim2.new(0, 6, 0, 222)
 clearPathBtn.Text = "Clear Path (this slot)"
 clearPathBtn.BackgroundColor3 = Color3.fromRGB(100, 45, 45)
 clearPathBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -430,10 +445,10 @@ clearPathBtn.Parent = pageWalk
 Instance.new("UICorner", clearPathBtn).CornerRadius = UDim.new(0, 6)
 
 local pathInfo = Instance.new("TextLabel")
-pathInfo.Size = UDim2.new(1, -12, 0, 70)
-pathInfo.Position = UDim2.new(0, 6, 0, 232)
+pathInfo.Size = UDim2.new(1, -12, 0, 60)
+pathInfo.Position = UDim2.new(0, 6, 0, 266)
 pathInfo.BackgroundTransparency = 1
-pathInfo.Text = "Record = save your movement\nStop = end record / play\nPlay = follow path (CFrame)\nLoop = repeat forever\nPath is saved per slot"
+pathInfo.Text = "Record = ketuk untuk mulai / stop rekam\nPlay = ketuk lagi untuk berhenti\nLoop = ulangi terus\nClear Path = stop + hapus path slot ini"
 pathInfo.TextColor3 = Color3.fromRGB(140, 140, 150)
 pathInfo.TextSize = 11
 pathInfo.Font = Enum.Font.Gotham
@@ -448,7 +463,8 @@ local fadeElements = {
 	slotMinus, slotPlus, renameBox, renameBtn, clearOneBtn,
 	saveBtn, returnBtn, autoToggle, deathToggle,
 	timerMinus, timerPlus, nearToggle, clearAllBtn,
-	pathSlotMinus, pathSlotPlus, recordBtn, stopBtn, playBtn, loopBtn, clearPathBtn
+	pathSlotMinus, pathSlotPlus, recordBtn, playBtn, loopBtn, clearPathBtn,
+	pathRenameBox, pathRenameBtn
 }
 
 --------------------------- HELPERS ---------------------------
@@ -570,7 +586,7 @@ local function switchPage(page)
 	pageWalk.Visible = (page == "Walk")
 	pageBtn.Text = page
 	pageBtn.BackgroundColor3 = (page == "TP") and Color3.fromRGB(70, 60, 120) or Color3.fromRGB(30, 110, 90)
-	scroll.CanvasSize = UDim2.new(0, 0, 0, page == "TP" and 480 or 300)
+	scroll.CanvasSize = UDim2.new(0, 0, 0, page == "TP" and 480 or 340)
 	scroll.CanvasPosition = Vector2.new(0, 0)
 end
 
@@ -595,6 +611,9 @@ local function cleanPath(points)
 end
 
 --------------------------- WALK LOGIC ---------------------------
+local currentPathIndex = 1
+local currentPath = nil
+
 local function stopRecording()
 	isRecording = false
 	if recordConnection then
@@ -606,40 +625,81 @@ local function stopRecording()
 	updateSlotLabel()
 end
 
-local function stopPlaying()
+local function stopPlaying(keepProgress)
 	isPlaying = false
 	if playThread then
 		task.cancel(playThread)
 		playThread = nil
 	end
+
 	local hum = getHumanoid()
 	local root = getRoot()
-	if hum and root then
-		hum:MoveTo(root.Position)
+
+	if root then
+		root.Anchored = false
 	end
+
+	if hum then
+		hum.PlatformStand = false
+		local animator = hum:FindFirstChildOfClass("Animator")
+		if animator then
+			for _, track in pairs(animator:GetPlayingAnimationTracks()) do
+				track:Stop(0.15)
+			end
+		end
+		if root then
+			hum:MoveTo(root.Position)
+		end
+	end
+
 	playBtn.Text = "Play"
 	playBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 70)
+
+	if not keepProgress then
+		currentPathIndex = 1
+		currentPath = nil
+	end
+
 	updateSlotLabel()
 end
 
 local function startRecording()
-	if isPlaying then stopPlaying() end
+	if isPlaying then stopPlaying(false) end
 	stopRecording()
+	
 	pathData[currentSlot] = {}
 	isRecording = true
 	lastSample = 0
-	recordBtn.Text = "Recording..."
+	recordBtn.Text = "Stop Recording"
 	recordBtn.BackgroundColor3 = Color3.fromRGB(200, 80, 40)
 
 	recordConnection = RunService.Heartbeat:Connect(function()
 		if not isRecording then return end
-		if tick() - lastSample < SAMPLE_RATE then return end
-		lastSample = tick()
+
 		local root = getRoot()
-		if root then
-			table.insert(pathData[currentSlot], root.CFrame)
-			updateSlotLabel()
-		end
+		local hum = getHumanoid()
+		if not root or not hum then return end
+
+		local now = tick()
+		local state = hum:GetState()
+		local velY = root.AssemblyLinearVelocity.Y
+
+		local isVertical = state == Enum.HumanoidStateType.Jumping 
+			or state == Enum.HumanoidStateType.Freefall 
+			or state == Enum.HumanoidStateType.Climbing
+			or math.abs(velY) > 9
+
+		local rate = isVertical and 0.055 or 0.11
+		if now - lastSample < rate then return end
+		lastSample = now
+
+		table.insert(pathData[currentSlot], {
+			cf = root.CFrame,
+			state = state,
+			velY = velY,
+			time = now
+		})
+		updateSlotLabel()
 	end)
 end
 
@@ -650,90 +710,173 @@ local function startPlaying()
 		return
 	end
 	if isRecording then stopRecording() end
-	if isPlaying then stopPlaying() end
+	if isPlaying then stopPlaying(true) end
 
-	local path = cleanPath(raw)
+	-- Support format lama & baru
+	local cleaned = {}
+	for _, point in ipairs(raw) do
+		if typeof(point) == "CFrame" then
+			table.insert(cleaned, {
+				cf = point,
+				state = Enum.HumanoidStateType.Running,
+				velY = 0,
+				time = tick()
+			})
+		elseif typeof(point) == "table" and point.cf then
+			table.insert(cleaned, point)
+		end
+	end
+
+	-- Clean jarak terlalu dekat
+	if #cleaned >= 2 then
+		local final = {cleaned[1]}
+		for i = 2, #cleaned do
+			local prevPos = final[#final].cf.Position
+			local curPos = cleaned[i].cf.Position
+			if (curPos - prevPos).Magnitude >= 1.5 then
+				table.insert(final, cleaned[i])
+			end
+		end
+		cleaned = final
+	end
+
+	if #cleaned < 2 then
+		pathStatus.Text = "Status : Path terlalu pendek"
+		return
+	end
+
+	currentPath = cleaned
+	currentPathIndex = 1
+
 	isPlaying = true
-	playBtn.Text = "Walking..."
-	playBtn.BackgroundColor3 = Color3.fromRGB(40, 160, 90)
+	playBtn.Text = "Stop"
+	playBtn.BackgroundColor3 = Color3.fromRGB(180, 60, 50)
 	updateSlotLabel()
 
 	local root = getRoot()
 	local hum = getHumanoid()
 	if not root or not hum then return end
 
-	-- Auto TP ke titik pertama
-	root.CFrame = path[1]
+	-- Anti glitch
+	root.Anchored = true
+	hum.PlatformStand = true
 
-	-- Ambil animator & load animasi jalan
+	root.CFrame = currentPath[1].cf
+	currentPathIndex = 2
+
+	-- Load animasi
 	local animator = hum:FindFirstChildOfClass("Animator")
-	local walkTrack = nil
+	local walkTrack, climbTrack, jumpTrack, fallTrack = nil, nil, nil, nil
+
 	if animator then
-		local walkAnim = Instance.new("Animation")
-		-- R15 Walk. Kalau karakter R6 ganti ke: "rbxassetid://180426354"
-		walkAnim.AnimationId = "rbxassetid://507777826"
-		walkTrack = animator:LoadAnimation(walkAnim)
-		walkTrack.Priority = Enum.AnimationPriority.Movement
-		walkTrack.Looped = true
+		local function loadAnim(id, priority, looped)
+			local anim = Instance.new("Animation")
+			anim.AnimationId = id
+			local track = animator:LoadAnimation(anim)
+			track.Priority = priority
+			track.Looped = looped
+			return track
+		end
+
+		walkTrack  = loadAnim("rbxassetid://507777826", Enum.AnimationPriority.Movement, true)
+		climbTrack = loadAnim("rbxassetid://507765644", Enum.AnimationPriority.Movement, true)
+		jumpTrack  = loadAnim("rbxassetid://507765000", Enum.AnimationPriority.Action, false)
+		fallTrack  = loadAnim("rbxassetid://507767968", Enum.AnimationPriority.Movement, true)
 	end
 
+	local lastState = nil
+
 	playThread = task.spawn(function()
-		if walkTrack then
-			walkTrack:Play(0.15)
+		local function stopAll()
+			if walkTrack and walkTrack.IsPlaying then walkTrack:Stop(0.08) end
+			if climbTrack and climbTrack.IsPlaying then climbTrack:Stop(0.08) end
+			if jumpTrack and jumpTrack.IsPlaying then jumpTrack:Stop(0.08) end
+			if fallTrack and fallTrack.IsPlaying then fallTrack:Stop(0.08) end
+		end
+
+		local function setAnim(state)
+			if state == lastState then return end
+			lastState = state
+
+			stopAll()
+			if state == Enum.HumanoidStateType.Climbing then
+				if climbTrack then climbTrack:Play(0.1) end
+			elseif state == Enum.HumanoidStateType.Jumping then
+				if jumpTrack then jumpTrack:Play(0.05) end
+			elseif state == Enum.HumanoidStateType.Freefall then
+				if fallTrack then fallTrack:Play(0.1) end
+			else
+				if walkTrack then walkTrack:Play(0.12) end
+			end
 		end
 
 		repeat
-			for i = 2, #path do
-				if not isPlaying then break end
+			for i = currentPathIndex, #currentPath do
+				if not isPlaying then
+					currentPathIndex = i
+					break
+				end
 
-				hum = getHumanoid()
 				root = getRoot()
-				if not hum or not root then
-					stopPlaying()
+				hum = getHumanoid()
+				if not root or not hum then
+					stopPlaying(true)
 					return
 				end
 
-				local targetCF = path[i]
-				local targetPos = targetCF.Position
-				local heightDiff = targetPos.Y - root.Position.Y
-
-				-- Paksa lompat
-				if heightDiff > 2.3 then
-					if walkTrack and walkTrack.IsPlaying then
-						walkTrack:Stop(0.1)
-					end
-					hum:ChangeState(Enum.HumanoidStateType.Jumping)
-					hum.Jump = true
-					root.AssemblyLinearVelocity = Vector3.new(
-						root.AssemblyLinearVelocity.X,
-						math.max(root.AssemblyLinearVelocity.Y, 45),
-						root.AssemblyLinearVelocity.Z
-					)
-					task.wait(0.15)
-					if walkTrack and isPlaying then
-						walkTrack:Play(0.1)
-					end
-				end
-
-				-- Gerak CFrame
+				local point = currentPath[i]
+				local prevPoint = currentPath[math.max(i - 1, 1)]
+				local targetCF = point.cf
 				local startCF = root.CFrame
-				local dist = (targetPos - startCF.Position).Magnitude
-				local duration = math.clamp(dist / 16, 0.08, 0.45)
-				local t0 = tick()
 
+				setAnim(point.state)
+
+				-- Ikuti kecepatan asli (termasuk speed boost)
+				local realDuration = point.time - prevPoint.time
+				if realDuration <= 0 or realDuration > 1.0 then
+					local dist = (targetCF.Position - startCF.Position).Magnitude
+					realDuration = math.clamp(dist / 16, 0.05, 0.4)
+				end
+				realDuration = math.clamp(realDuration, 0.035, 0.7)
+
+				local t0 = tick()
 				while isPlaying do
-					local alpha = math.clamp((tick() - t0) / duration, 0, 1)
+					local alpha = math.clamp((tick() - t0) / realDuration, 0, 1)
 					root.CFrame = startCF:Lerp(targetCF, alpha)
 					if alpha >= 1 then break end
 					task.wait()
 				end
+
+				if isPlaying then
+					currentPathIndex = i + 1
+				end
+			end
+
+			if isPlaying and currentPathIndex > #currentPath then
+				if isLooping then
+					currentPathIndex = 1
+					root.CFrame = currentPath[1].cf
+					currentPathIndex = 2
+					lastState = nil
+				else
+					break
+				end
 			end
 		until not isLooping or not isPlaying
 
-		if walkTrack then
-			walkTrack:Stop(0.2)
+		-- Lepaskan anchor
+		if root then root.Anchored = false end
+		if hum then hum.PlatformStand = false end
+
+		stopAll()
+
+		if isPlaying then
+			stopPlaying(false)
+		else
+			playBtn.Text = "Play"
+			playBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 70)
+			updateSlotLabel()
 		end
-		stopPlaying()
 	end)
 end
 
@@ -861,6 +1004,23 @@ renameBtn.MouseButton1Click:Connect(function()
 	end
 end)
 
+-- Rename di halaman Walk
+pathRenameBtn.MouseButton1Click:Connect(function()
+	local newName = pathRenameBox.Text
+	if newName and newName ~= "" then
+		slotNames[currentSlot] = newName
+		updateSlotLabel()
+		if worldMarkers[currentSlot] then
+			local bill = worldMarkers[currentSlot]:FindFirstChildOfClass("BillboardGui")
+			if bill then
+				local lbl = bill:FindFirstChildOfClass("TextLabel")
+				if lbl then lbl.Text = "👻 " .. newName end
+			end
+		end
+		pathRenameBox.Text = ""
+	end
+end)
+
 clearOneBtn.MouseButton1Click:Connect(function()
 	removeMarker(currentSlot)
 	savedPositions[currentSlot] = nil
@@ -928,25 +1088,36 @@ nearToggle.MouseButton1Click:Connect(function()
 	end
 end)
 
+-- Record/Stop digabung (toggle)
 recordBtn.MouseButton1Click:Connect(function()
-	if not isRecording then startRecording() end
+	if isRecording then
+		stopRecording()
+	else
+		startRecording()
+	end
 end)
-stopBtn.MouseButton1Click:Connect(function()
-	if isRecording then stopRecording()
-	elseif isPlaying then stopPlaying() end
-end)
+
+-- Play / Stop toggle + lanjut dari posisi terakhir
 playBtn.MouseButton1Click:Connect(function()
-	if isPlaying then stopPlaying() else startPlaying() end
+	if isPlaying then
+		stopPlaying(true)   -- true = simpan progress
+	else
+		startPlaying()
+	end
 end)
+
 loopBtn.MouseButton1Click:Connect(function()
 	isLooping = not isLooping
 	loopBtn.Text = isLooping and "Loop : ON" or "Loop : OFF"
 	loopBtn.BackgroundColor3 = isLooping and Color3.fromRGB(30, 120, 100) or Color3.fromRGB(50, 50, 70)
 end)
+
 clearPathBtn.MouseButton1Click:Connect(function()
-	pathData[currentSlot] = nil
 	stopRecording()
-	stopPlaying()
+	stopPlaying(false)   -- false = reset progress
+	pathData[currentSlot] = nil
+	currentPath = nil
+	currentPathIndex = 1
 	updateSlotLabel()
 end)
 
@@ -1002,9 +1173,10 @@ end
 
 for _, btn in ipairs({
 	saveBtn, returnBtn, autoToggle, deathToggle, nearToggle, clearAllBtn,
-	recordBtn, stopBtn, playBtn, loopBtn, clearPathBtn,
+	recordBtn, playBtn, loopBtn, clearPathBtn,
 	slotMinus, slotPlus, pathSlotMinus, pathSlotPlus,
-	renameBtn, clearOneBtn, timerMinus, timerPlus, pageBtn, minBtn, closeBtn
+	renameBtn, clearOneBtn, timerMinus, timerPlus, pageBtn, minBtn, closeBtn,
+	pathRenameBtn
 }) do
 	if btn then addPressEffect(btn) end
 end
