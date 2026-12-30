@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
+local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 
 --------------------------- SETTINGS ---------------------------
@@ -13,10 +14,299 @@ local autoReturnEnabled = false
 local autoReturnOnDeath = false
 local autoReturnTime = 10
 local isMinimized = false
+local isMinAnimating = false
 local guiTransparency = 0
 local nearOnly = false
+local showPathPreview = false
 local NEAR_DISTANCE = 80
+local NEAR_MIN = 10
+local NEAR_MAX = 500
+local NEAR_STEP = 10
 local NEAR_CHECK_INTERVAL = 0.15
+
+local LANG_ORDER = { "en", "id", "es", "tl", "ru", "zh" }
+local LANG_SHORT = {
+	en = "EN",
+	id = "ID",
+	es = "ES",
+	tl = "TL",
+	ru = "RU",
+	zh = "ZH",
+}
+local currentLangIndex = 1
+local currentLang = LANG_ORDER[currentLangIndex]
+
+local LOCALES = {
+	en = {
+		title = "👻 Position Saver",
+		autoPool = "Auto TP Pool : %d saved",
+		delTp = "Del TP",
+		resetShort = "Clr",
+		save = "Save",
+		tpNow = "TP Now",
+		autoTpOff = "Auto TP\nOFF",
+		autoTpOn = "Auto TP\nON",
+		deathOff = "Respawn\nOFF",
+		deathOn = "Respawn\nON",
+		timer = "Timer : %ds",
+		timerCount = "Timer : %ds (%ds)",
+		timeMinus = "Time -",
+		timePlus = "Time +",
+		nearInfo = "Near Only : %dm (hide > %d)",
+		nearOff = "Near Only\nOFF",
+		nearOn = "Near Only\nON",
+		wipeOut = "Wipe Out",
+		confirm = "Sure? 3s",
+		cleared = "Done!",
+		trans = "Transparency : %d%%",
+		tpInfo = "Type name to save live (no Rename).\nTP & Walk names stay separate. Cache per map.\nAuto TP loops saved slots. Wipe Out = 2x tap.\nNear Only hides markers past set distance.",
+		sharedSlot = "Walk Slot : %d (%s)",
+		status = "Status : %s | Pts : %d",
+		idle = "Idle",
+		recording = "Rec",
+		walking = "Walk",
+		noPath = "Status : No path | Pts : 0",
+		shortPath = "Status : Path too short",
+		record = "Record",
+		stopRec = "Stop Rec",
+		play = "Play",
+		pause = "Pause",
+		loopOff = "Loop : OFF",
+		loopOn = "Loop : ON",
+		previewOff = "Preview : OFF",
+		previewOn = "Preview : ON",
+		clearPath = "Clear Path (slot)",
+		walkInfo = "Type name to save live.\nRecord = capture. Play/Pause = run or hold.\nPreview = show path dots. Loop = repeat.",
+		translate = "Lang : %s",
+		namePh = "Type name...",
+		saved = "Saved!",
+	},
+	id = {
+		title = "👻 Position Saver",
+		autoPool = "Pool Auto TP : %d slot",
+		delTp = "Hapus",
+		resetShort = "Clr",
+		save = "Simpan",
+		tpNow = "TP Now",
+		autoTpOff = "Auto TP\nOFF",
+		autoTpOn = "Auto TP\nON",
+		deathOff = "Respawn\nOFF",
+		deathOn = "Respawn\nON",
+		timer = "Timer : %ds",
+		timerCount = "Timer : %ds (%ds)",
+		timeMinus = "Waktu -",
+		timePlus = "Waktu +",
+		nearInfo = "Near Only : %dm (ilang > %d)",
+		nearOff = "Near Only\nOFF",
+		nearOn = "Near Only\nON",
+		wipeOut = "Wipe Out",
+		confirm = "Yakin? 3s",
+		cleared = "Beress!",
+		trans = "Transparan : %d%%",
+		tpInfo = "Ngetik nama langsung ke-save.\nNama TP & Jalan beda. Cache per map.\nAuto TP muter semua slot. Wipe Out = klik 2x.\nNear Only ilangin marker lewat jarak set.",
+		sharedSlot = "Slot Jalan : %d (%s)",
+		status = "Status : %s | Titik : %d",
+		idle = "Santai",
+		recording = "Rekam",
+		walking = "Jalan",
+		noPath = "Status : Kosong | Titik : 0",
+		shortPath = "Status : Kurang titik",
+		record = "Rekam",
+		stopRec = "Stop",
+		play = "Jalan",
+		pause = "Jeda",
+		loopOff = "Ulang : OFF",
+		loopOn = "Ulang : ON",
+		previewOff = "Intip : OFF",
+		previewOn = "Intip : ON",
+		clearPath = "Buang Jalan (slot)",
+		walkInfo = "Ngetik nama langsung ke-save.\nRekam = catat gerak. Jalan/Jeda = play/pause.\nIntip = titik rute. Ulang = loop terus.",
+		translate = "Bahasa : %s",
+		namePh = "Ketik nama...",
+		saved = "Aman!",
+	},
+	es = {
+		title = "👻 Position Saver",
+		autoPool = "Auto TP : %d slots",
+		delTp = "Borrar",
+		resetShort = "Clr",
+		save = "Guardar",
+		tpNow = "TP Now",
+		autoTpOff = "Auto TP\nOFF",
+		autoTpOn = "Auto TP\nON",
+		deathOff = "Respawn\nOFF",
+		deathOn = "Respawn\nON",
+		timer = "Timer : %ds",
+		timerCount = "Timer : %ds (%ds)",
+		timeMinus = "Menos",
+		timePlus = "Mas",
+		nearInfo = "Near Only : %dm (oculta > %d)",
+		nearOff = "Near Only\nOFF",
+		nearOn = "Near Only\nON",
+		wipeOut = "Wipe Out",
+		confirm = "Seguro? 3s",
+		cleared = "Listo!",
+		trans = "Transparencia : %d%%",
+		tpInfo = "Escribir guarda el nombre al toque.\nNombres aparte en TP y Ruta. Cache por mapa.\nAuto TP rota todo. Wipe Out = 2 toques.\nNear Only oculta si pasa la distancia.",
+		sharedSlot = "Ruta Slot : %d (%s)",
+		status = "Estado : %s | Pts : %d",
+		idle = "Quieto",
+		recording = "Grabando",
+		walking = "Ruta",
+		noPath = "Estado : Sin ruta | Pts : 0",
+		shortPath = "Estado : Muy corta",
+		record = "Grabar",
+		stopRec = "Parar",
+		play = "Ir",
+		pause = "Pausa",
+		loopOff = "Bucle : OFF",
+		loopOn = "Bucle : ON",
+		previewOff = "Ver : OFF",
+		previewOn = "Ver : ON",
+		clearPath = "Borrar Ruta",
+		walkInfo = "Escribir guarda el nombre al toque.\nGrabar = captura. Ir/Pausa = sigue/espera.\nVer = puntos. Bucle = repetir.",
+		translate = "Idioma : %s",
+		namePh = "Nombre...",
+		saved = "Listo!",
+	},
+	tl = {
+		title = "👻 Position Saver",
+		autoPool = "Auto TP : %d slots",
+		delTp = "Bura",
+		resetShort = "Clr",
+		save = "Save",
+		tpNow = "TP Now",
+		autoTpOff = "Auto TP\nOFF",
+		autoTpOn = "Auto TP\nON",
+		deathOff = "Respawn\nOFF",
+		deathOn = "Respawn\nON",
+		timer = "Timer : %ds",
+		timerCount = "Timer : %ds (%ds)",
+		timeMinus = "Bawas",
+		timePlus = "Dagdag",
+		nearInfo = "Near Only : %dm (wala > %d)",
+		nearOff = "Near Only\nOFF",
+		nearOn = "Near Only\nON",
+		wipeOut = "Wipe Out",
+		confirm = "Sure? 3s",
+		cleared = "Linis!",
+		trans = "Transparency : %d%%",
+		tpInfo = "Auto-save pangalan habang tina-type.\nHiwalay TP at Lakad. Cache per map.\nAuto TP = ikot. Wipe Out = 2x tap.\nNear Only = tago marker lagpas distansya.",
+		sharedSlot = "Lakad Slot : %d (%s)",
+		status = "Status : %s | Pts : %d",
+		idle = "Tambay",
+		recording = "Rec",
+		walking = "Lakad",
+		noPath = "Status : Walang lakad | Pts : 0",
+		shortPath = "Status : Bitin",
+		record = "Record",
+		stopRec = "Stop",
+		play = "Lakad",
+		pause = "Hinto",
+		loopOff = "Ulit : OFF",
+		loopOn = "Ulit : ON",
+		previewOff = "Preview : OFF",
+		previewOn = "Preview : ON",
+		clearPath = "Burahin Lakad",
+		walkInfo = "Auto-save pangalan habang tina-type.\nRecord = kuha. Lakad/Hinto = play/pause.\nPreview = dots. Ulit = loop.",
+		translate = "Wika : %s",
+		namePh = "Pangalan...",
+		saved = "OK!",
+	},
+	ru = {
+		title = "👻 Position Saver",
+		autoPool = "Авто-ТП : %d слотов",
+		delTp = "Удал.",
+		resetShort = "Clr",
+		save = "Сохр.",
+		tpNow = "TP Now",
+		autoTpOff = "Авто-ТП\nВЫКЛ",
+		autoTpOn = "Авто-ТП\nВКЛ",
+		deathOff = "Респавн\nВЫКЛ",
+		deathOn = "Респавн\nВКЛ",
+		timer = "Таймер : %dс",
+		timerCount = "Таймер : %dс (%dс)",
+		timeMinus = "Меньше",
+		timePlus = "Больше",
+		nearInfo = "Near Only : %dм (скрыть > %d)",
+		nearOff = "Near Only\nВЫКЛ",
+		nearOn = "Near Only\nВКЛ",
+		wipeOut = "Wipe Out",
+		confirm = "Точно? 3с",
+		cleared = "Готово!",
+		trans = "Прозрачность : %d%%",
+		tpInfo = "Имя сохраняется при вводе.\nИмена ТП и Пути разные. Кэш на карту.\nАвто-ТП крутит слоты. Wipe Out = 2x.\nNear Only скрывает маркеры дальше лимита.",
+		sharedSlot = "Путь Слот : %d (%s)",
+		status = "Статус : %s | Точек : %d",
+		idle = "Ждёт",
+		recording = "Запись",
+		walking = "Идёт",
+		noPath = "Статус : Пусто | Точек : 0",
+		shortPath = "Статус : Короткий",
+		record = "Запись",
+		stopRec = "Стоп",
+		play = "Пуск",
+		pause = "Пауза",
+		loopOff = "Цикл : ВЫКЛ",
+		loopOn = "Цикл : ВКЛ",
+		previewOff = "Точки : ВЫКЛ",
+		previewOn = "Точки : ВКЛ",
+		clearPath = "Удалить путь",
+		walkInfo = "Имя сохраняется при вводе.\nЗапись = трек. Пуск/Пауза = ход.\nТочки = вид пути. Цикл = повтор.",
+		translate = "Язык : %s",
+		namePh = "Имя...",
+		saved = "Ок!",
+	},
+	zh = {
+		title = "👻 Position Saver",
+		autoPool = "自动TP : %d 个",
+		delTp = "删TP",
+		resetShort = "Clr",
+		save = "保存",
+		tpNow = "TP Now",
+		autoTpOff = "自动TP\n关",
+		autoTpOn = "自动TP\n开",
+		deathOff = "复活传\n关",
+		deathOn = "复活传\n开",
+		timer = "倒计时 : %d秒",
+		timerCount = "倒计时 : %d秒 (%d秒)",
+		timeMinus = "时间 -",
+		timePlus = "时间 +",
+		nearInfo = "Near Only : %d米 (超%d隐藏)",
+		nearOff = "Near Only\n关",
+		nearOn = "Near Only\n开",
+		wipeOut = "Wipe Out",
+		confirm = "确定? 3秒",
+		cleared = "搞定!",
+		trans = "透明度 : %d%%",
+		tpInfo = "打字直接存名，不用改名键。\nTP和路线名分开。按图缓存。\n自动TP轮流传。Wipe Out点两次。\nNear Only超距离隐藏标记。",
+		sharedSlot = "路线槽 : %d (%s)",
+		status = "状态 : %s | 点数 : %d",
+		idle = "摸鱼",
+		recording = "录制",
+		walking = "走线",
+		noPath = "状态 : 无路线 | 点数 : 0",
+		shortPath = "状态 : 太短",
+		record = "录制",
+		stopRec = "停录",
+		play = "开始",
+		pause = "暂停",
+		loopOff = "循环 : 关",
+		loopOn = "循环 : 开",
+		previewOff = "看路线 : 关",
+		previewOn = "看路线 : 开",
+		clearPath = "清路线",
+		walkInfo = "打字直接存名。\n录制=抓动作，开始/暂停=跑线。\n看路线=显示点，循环=重复。",
+		translate = "语言 : %s",
+		namePh = "输入名字...",
+		saved = "好!",
+	},
+}
+
+local function tr(key)
+	local dict = LOCALES[currentLang] or LOCALES.en
+	return dict[key] or LOCALES.en[key] or key
+end
 
 local CACHE_DIR = "GhostPositionSaver_Cache"
 local CACHE_FILE = string.format("%s/place_%d.json", CACHE_DIR, game.PlaceId)
@@ -25,8 +315,10 @@ local hasFileApi = (type(writefile) == "function")
 	and (type(isfile) == "function")
 
 local savedPositions = {}
-local slotNames = {}
+local tpNames = {}
+local walkNames = {}
 local worldMarkers = {}
+local pathPreviewParts = {}
 local pathData = {}
 local autoCycleIndex = 1
 local lastReturn = os.clock()
@@ -40,7 +332,8 @@ local lastSample = 0
 local MIN_POINT_DIST = 1.5
 
 for i = 1, MAX_SLOTS do
-	slotNames[i] = "Slot " .. i
+	tpNames[i] = "Slot " .. i
+	walkNames[i] = "Slot " .. i
 end
 
 --------------------------- CACHE HELPERS ---------------------------
@@ -63,20 +356,27 @@ local function saveCache()
 		end
 
 		local posExport = {}
-		local namesExport = {}
+		local tpNamesExport = {}
+		local walkNamesExport = {}
 		for i = 1, MAX_SLOTS do
 			if savedPositions[i] then
 				posExport[tostring(i)] = cframeToArray(savedPositions[i])
 			end
-			if slotNames[i] and slotNames[i] ~= ("Slot " .. i) then
-				namesExport[tostring(i)] = slotNames[i]
+			if tpNames[i] and tpNames[i] ~= ("Slot " .. i) then
+				tpNamesExport[tostring(i)] = tpNames[i]
+			end
+			if walkNames[i] and walkNames[i] ~= ("Slot " .. i) then
+				walkNamesExport[tostring(i)] = walkNames[i]
 			end
 		end
 
 		local payload = HttpService:JSONEncode({
 			placeId = game.PlaceId,
 			positions = posExport,
-			names = namesExport,
+			tpNames = tpNamesExport,
+			walkNames = walkNamesExport,
+			nearDistance = NEAR_DISTANCE,
+			lang = currentLang,
 		})
 		writefile(CACHE_FILE, payload)
 	end)
@@ -93,7 +393,10 @@ local function clearCacheFile()
 				writefile(CACHE_FILE, HttpService:JSONEncode({
 					placeId = game.PlaceId,
 					positions = {},
-					names = {},
+					tpNames = {},
+					walkNames = {},
+					nearDistance = NEAR_DISTANCE,
+					lang = currentLang,
 				}))
 			end
 		end
@@ -109,11 +412,27 @@ local function loadCache()
 	end)
 	if not ok or type(decoded) ~= "table" then return false end
 
-	if type(decoded.names) == "table" then
+	if type(decoded.tpNames) == "table" then
+		for k, v in pairs(decoded.tpNames) do
+			local idx = tonumber(k)
+			if idx and idx >= 1 and idx <= MAX_SLOTS and type(v) == "string" and v ~= "" then
+				tpNames[idx] = v
+			end
+		end
+	elseif type(decoded.names) == "table" then
 		for k, v in pairs(decoded.names) do
 			local idx = tonumber(k)
 			if idx and idx >= 1 and idx <= MAX_SLOTS and type(v) == "string" and v ~= "" then
-				slotNames[idx] = v
+				tpNames[idx] = v
+			end
+		end
+	end
+
+	if type(decoded.walkNames) == "table" then
+		for k, v in pairs(decoded.walkNames) do
+			local idx = tonumber(k)
+			if idx and idx >= 1 and idx <= MAX_SLOTS and type(v) == "string" and v ~= "" then
+				walkNames[idx] = v
 			end
 		end
 	end
@@ -124,6 +443,20 @@ local function loadCache()
 			local cf = arrayToCFrame(t)
 			if idx and idx >= 1 and idx <= MAX_SLOTS and cf then
 				savedPositions[idx] = cf
+			end
+		end
+	end
+
+	if type(decoded.nearDistance) == "number" then
+		NEAR_DISTANCE = math.clamp(math.floor(decoded.nearDistance), NEAR_MIN, NEAR_MAX)
+	end
+
+	if type(decoded.lang) == "string" and LOCALES[decoded.lang] then
+		currentLang = decoded.lang
+		for idx, code in ipairs(LANG_ORDER) do
+			if code == currentLang then
+				currentLangIndex = idx
+				break
 			end
 		end
 	end
@@ -145,6 +478,12 @@ main.Active = true
 main.Draggable = true
 main.Parent = gui
 Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(120, 85, 255)
+mainStroke.Thickness = 1.2
+mainStroke.Transparency = 0.55
+mainStroke.Parent = main
 
 local pageBtn = Instance.new("TextButton")
 pageBtn.Size = UDim2.new(0, 48, 0, 24)
@@ -197,16 +536,16 @@ scroll.BackgroundTransparency = 1
 scroll.BorderSizePixel = 0
 scroll.ScrollBarThickness = 4
 scroll.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 120)
-scroll.CanvasSize = UDim2.new(0, 0, 0, 495)
+scroll.CanvasSize = UDim2.new(0, 0, 0, 524)
 scroll.Parent = main
 
 local pageTP = Instance.new("Frame")
-pageTP.Size = UDim2.new(1, -8, 0, 495)
+pageTP.Size = UDim2.new(1, -8, 0, 524)
 pageTP.BackgroundTransparency = 1
 pageTP.Parent = scroll
 
 local pageWalk = Instance.new("Frame")
-pageWalk.Size = UDim2.new(1, -8, 0, 355)
+pageWalk.Size = UDim2.new(1, -8, 0, 434)
 pageWalk.BackgroundTransparency = 1
 pageWalk.Visible = false
 pageWalk.Parent = scroll
@@ -227,7 +566,7 @@ local autoPoolLabel = Instance.new("TextLabel")
 autoPoolLabel.Size = UDim2.new(1, -12, 0, 16)
 autoPoolLabel.Position = UDim2.new(0, 6, 0, 22)
 autoPoolLabel.BackgroundTransparency = 1
-autoPoolLabel.Text = "Auto Pool : 0 saved renamed slots"
+autoPoolLabel.Text = "Auto TP Pool : 0 saved"
 autoPoolLabel.TextColor3 = Color3.fromRGB(145, 145, 165)
 autoPoolLabel.TextSize = 10
 autoPoolLabel.Font = Enum.Font.Gotham
@@ -257,9 +596,9 @@ slotPlus.Parent = pageTP
 Instance.new("UICorner", slotPlus).CornerRadius = UDim.new(0, 6)
 
 local renameBox = Instance.new("TextBox")
-renameBox.Size = UDim2.new(0, 104, 0, 28)
+renameBox.Size = UDim2.new(0, 118, 0, 28)
 renameBox.Position = UDim2.new(0, 6, 0, 80)
-renameBox.PlaceholderText = "Name..."
+renameBox.PlaceholderText = "Type name..."
 renameBox.Text = ""
 renameBox.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
 renameBox.TextColor3 = Color3.new(1, 1, 1)
@@ -269,16 +608,16 @@ renameBox.ClearTextOnFocus = false
 renameBox.Parent = pageTP
 Instance.new("UICorner", renameBox).CornerRadius = UDim.new(0, 6)
 
-local renameBtn = Instance.new("TextButton")
-renameBtn.Size = UDim2.new(0, 52, 0, 28)
-renameBtn.Position = UDim2.new(0, 114, 0, 80)
-renameBtn.Text = "Rename"
-renameBtn.BackgroundColor3 = Color3.fromRGB(90, 70, 160)
-renameBtn.TextColor3 = Color3.new(1, 1, 1)
-renameBtn.Font = Enum.Font.GothamBold
-renameBtn.TextSize = 11
-renameBtn.Parent = pageTP
-Instance.new("UICorner", renameBtn).CornerRadius = UDim.new(0, 6)
+local resetTpNameBtn = Instance.new("TextButton")
+resetTpNameBtn.Size = UDim2.new(0, 38, 0, 28)
+resetTpNameBtn.Position = UDim2.new(0, 128, 0, 80)
+resetTpNameBtn.Text = "Clr"
+resetTpNameBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+resetTpNameBtn.TextColor3 = Color3.new(1, 1, 1)
+resetTpNameBtn.Font = Enum.Font.GothamBold
+resetTpNameBtn.TextSize = 10
+resetTpNameBtn.Parent = pageTP
+Instance.new("UICorner", resetTpNameBtn).CornerRadius = UDim.new(0, 6)
 
 local clearOneBtn = Instance.new("TextButton")
 clearOneBtn.Size = UDim2.new(0, 44, 0, 28)
@@ -315,8 +654,8 @@ Instance.new("UICorner", returnBtn).CornerRadius = UDim.new(0, 6)
 
 local autoToggle = Instance.new("TextButton")
 autoToggle.Size = UDim2.new(0, 100, 0, 36)
-autoToggle.Position = UDim2.new(0, 6, 0, 162)
-autoToggle.Text = "Auto Cycle\nOFF"
+autoToggle.Position = UDim2.new(0, 6, 0, 160)
+autoToggle.Text = "Auto TP\nOFF"
 autoToggle.BackgroundColor3 = Color3.fromRGB(140, 40, 40)
 autoToggle.TextColor3 = Color3.new(1, 1, 1)
 autoToggle.Font = Enum.Font.GothamBold
@@ -326,8 +665,8 @@ Instance.new("UICorner", autoToggle).CornerRadius = UDim.new(0, 6)
 
 local deathToggle = Instance.new("TextButton")
 deathToggle.Size = UDim2.new(0, 100, 0, 36)
-deathToggle.Position = UDim2.new(0, 114, 0, 162)
-deathToggle.Text = "On Respawn\nOFF"
+deathToggle.Position = UDim2.new(0, 114, 0, 160)
+deathToggle.Text = "Respawn\nOFF"
 deathToggle.BackgroundColor3 = Color3.fromRGB(140, 40, 40)
 deathToggle.TextColor3 = Color3.new(1, 1, 1)
 deathToggle.Font = Enum.Font.GothamBold
@@ -337,17 +676,17 @@ Instance.new("UICorner", deathToggle).CornerRadius = UDim.new(0, 6)
 
 local timerLabel = Instance.new("TextLabel")
 timerLabel.Size = UDim2.new(1, 0, 0, 16)
-timerLabel.Position = UDim2.new(0, 0, 0, 208)
+timerLabel.Position = UDim2.new(0, 0, 0, 204)
 timerLabel.BackgroundTransparency = 1
 timerLabel.Text = "Timer : 10s"
 timerLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
 timerLabel.TextSize = 11
-timerLabel.Font = Enum.Font.Gotham
+timerLabel.Font = Enum.Font.GothamBold
 timerLabel.Parent = pageTP
 
 local timerMinus = Instance.new("TextButton")
 timerMinus.Size = UDim2.new(0, 100, 0, 28)
-timerMinus.Position = UDim2.new(0, 6, 0, 226)
+timerMinus.Position = UDim2.new(0, 6, 0, 222)
 timerMinus.Text = "Time -"
 timerMinus.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
 timerMinus.TextColor3 = Color3.new(1, 1, 1)
@@ -358,7 +697,7 @@ Instance.new("UICorner", timerMinus).CornerRadius = UDim.new(0, 6)
 
 local timerPlus = Instance.new("TextButton")
 timerPlus.Size = UDim2.new(0, 100, 0, 28)
-timerPlus.Position = UDim2.new(0, 114, 0, 226)
+timerPlus.Position = UDim2.new(0, 114, 0, 222)
 timerPlus.Text = "Time +"
 timerPlus.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
 timerPlus.TextColor3 = Color3.new(1, 1, 1)
@@ -367,31 +706,64 @@ timerPlus.TextSize = 12
 timerPlus.Parent = pageTP
 Instance.new("UICorner", timerPlus).CornerRadius = UDim.new(0, 6)
 
+local nearInfoLabel = Instance.new("TextLabel")
+nearInfoLabel.Size = UDim2.new(1, -12, 0, 16)
+nearInfoLabel.Position = UDim2.new(0, 6, 0, 258)
+nearInfoLabel.BackgroundTransparency = 1
+nearInfoLabel.Text = "Near Only : 80m (hide > 80)"
+nearInfoLabel.TextColor3 = Color3.fromRGB(155, 190, 220)
+nearInfoLabel.TextSize = 10
+nearInfoLabel.Font = Enum.Font.GothamBold
+nearInfoLabel.TextXAlignment = Enum.TextXAlignment.Left
+nearInfoLabel.Parent = pageTP
+
 local nearToggle = Instance.new("TextButton")
-nearToggle.Size = UDim2.new(0, 100, 0, 36)
-nearToggle.Position = UDim2.new(0, 6, 0, 266)
+nearToggle.Size = UDim2.new(0, 116, 0, 34)
+nearToggle.Position = UDim2.new(0, 6, 0, 276)
 nearToggle.Text = "Near Only\nOFF"
 nearToggle.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
 nearToggle.TextColor3 = Color3.new(1, 1, 1)
 nearToggle.Font = Enum.Font.GothamBold
-nearToggle.TextSize = 11
+nearToggle.TextSize = 10
 nearToggle.Parent = pageTP
 Instance.new("UICorner", nearToggle).CornerRadius = UDim.new(0, 6)
 
+local nearMinus = Instance.new("TextButton")
+nearMinus.Size = UDim2.new(0, 42, 0, 34)
+nearMinus.Position = UDim2.new(0, 126, 0, 276)
+nearMinus.Text = "-10"
+nearMinus.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
+nearMinus.TextColor3 = Color3.new(1, 1, 1)
+nearMinus.Font = Enum.Font.GothamBold
+nearMinus.TextSize = 10
+nearMinus.Parent = pageTP
+Instance.new("UICorner", nearMinus).CornerRadius = UDim.new(0, 6)
+
+local nearPlus = Instance.new("TextButton")
+nearPlus.Size = UDim2.new(0, 42, 0, 34)
+nearPlus.Position = UDim2.new(0, 172, 0, 276)
+nearPlus.Text = "+10"
+nearPlus.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
+nearPlus.TextColor3 = Color3.new(1, 1, 1)
+nearPlus.Font = Enum.Font.GothamBold
+nearPlus.TextSize = 10
+nearPlus.Parent = pageTP
+Instance.new("UICorner", nearPlus).CornerRadius = UDim.new(0, 6)
+
 local clearAllBtn = Instance.new("TextButton")
-clearAllBtn.Size = UDim2.new(0, 100, 0, 36)
-clearAllBtn.Position = UDim2.new(0, 114, 0, 266)
-clearAllBtn.Text = "Wipe All\n(TP+Path)"
+clearAllBtn.Size = UDim2.new(0, 208, 0, 32)
+clearAllBtn.Position = UDim2.new(0, 6, 0, 316)
+clearAllBtn.Text = "Wipe Out"
 clearAllBtn.BackgroundColor3 = Color3.fromRGB(100, 40, 40)
 clearAllBtn.TextColor3 = Color3.new(1, 1, 1)
 clearAllBtn.Font = Enum.Font.GothamBold
-clearAllBtn.TextSize = 11
+clearAllBtn.TextSize = 12
 clearAllBtn.Parent = pageTP
 Instance.new("UICorner", clearAllBtn).CornerRadius = UDim.new(0, 6)
 
 local transTitle = Instance.new("TextLabel")
 transTitle.Size = UDim2.new(1, -12, 0, 16)
-transTitle.Position = UDim2.new(0, 6, 0, 314)
+transTitle.Position = UDim2.new(0, 6, 0, 354)
 transTitle.BackgroundTransparency = 1
 transTitle.Text = "Transparency : 0%"
 transTitle.TextColor3 = Color3.fromRGB(180, 180, 180)
@@ -401,7 +773,7 @@ transTitle.Parent = pageTP
 
 local sliderTrack = Instance.new("Frame")
 sliderTrack.Size = UDim2.new(0, 208, 0, 8)
-sliderTrack.Position = UDim2.new(0, 6, 0, 336)
+sliderTrack.Position = UDim2.new(0, 6, 0, 374)
 sliderTrack.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
 sliderTrack.BorderSizePixel = 0
 sliderTrack.Parent = pageTP
@@ -422,13 +794,24 @@ sliderKnob.BorderSizePixel = 0
 sliderKnob.Parent = sliderTrack
 Instance.new("UICorner", sliderKnob).CornerRadius = UDim.new(1, 0)
 
+local tpTranslateBtn = Instance.new("TextButton")
+tpTranslateBtn.Size = UDim2.new(0, 208, 0, 30)
+tpTranslateBtn.Position = UDim2.new(0, 6, 0, 392)
+tpTranslateBtn.Text = "Lang : EN"
+tpTranslateBtn.BackgroundColor3 = Color3.fromRGB(65, 55, 115)
+tpTranslateBtn.TextColor3 = Color3.new(1, 1, 1)
+tpTranslateBtn.Font = Enum.Font.GothamBold
+tpTranslateBtn.TextSize = 11
+tpTranslateBtn.Parent = pageTP
+Instance.new("UICorner", tpTranslateBtn).CornerRadius = UDim.new(0, 6)
+
 local info = Instance.new("TextLabel")
-info.Size = UDim2.new(1, -12, 0, 118)
-info.Position = UDim2.new(0, 6, 0, 362)
+info.Size = UDim2.new(1, -12, 0, 94)
+info.Position = UDim2.new(0, 6, 0, 428)
 info.BackgroundTransparency = 1
-info.Text = "Slots are shared between TP and Walk.\nCache is saved per PlaceId (TP & names).\nDel TP = remove saved TP + marker only.\nAuto Cycle = loop saved renamed slots.\nOn Respawn = TP to active slot once.\nWipe All = press twice to clear cache & paths."
-info.TextColor3 = Color3.fromRGB(140, 140, 150)
-info.TextSize = 11
+info.Text = ""
+info.TextColor3 = Color3.fromRGB(155, 155, 170)
+info.TextSize = 10
 info.Font = Enum.Font.Gotham
 info.TextXAlignment = Enum.TextXAlignment.Left
 info.TextYAlignment = Enum.TextYAlignment.Top
@@ -440,7 +823,7 @@ local pathSlotLabel = Instance.new("TextLabel")
 pathSlotLabel.Size = UDim2.new(1, -12, 0, 20)
 pathSlotLabel.Position = UDim2.new(0, 6, 0, 4)
 pathSlotLabel.BackgroundTransparency = 1
-pathSlotLabel.Text = "Shared Slot : 1"
+pathSlotLabel.Text = "Walk Slot : 1 (Slot 1)"
 pathSlotLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
 pathSlotLabel.TextSize = 13
 pathSlotLabel.Font = Enum.Font.GothamBold
@@ -451,7 +834,7 @@ local pathStatus = Instance.new("TextLabel")
 pathStatus.Size = UDim2.new(1, -12, 0, 18)
 pathStatus.Position = UDim2.new(0, 6, 0, 26)
 pathStatus.BackgroundTransparency = 1
-pathStatus.Text = "Status : Idle | Points : 0"
+pathStatus.Text = "Status : Idle | Pts : 0"
 pathStatus.TextColor3 = Color3.fromRGB(160, 160, 170)
 pathStatus.TextSize = 11
 pathStatus.Font = Enum.Font.Gotham
@@ -481,9 +864,9 @@ pathSlotPlus.Parent = pageWalk
 Instance.new("UICorner", pathSlotPlus).CornerRadius = UDim.new(0, 6)
 
 local pathRenameBox = Instance.new("TextBox")
-pathRenameBox.Size = UDim2.new(0, 110, 0, 28)
+pathRenameBox.Size = UDim2.new(0, 162, 0, 28)
 pathRenameBox.Position = UDim2.new(0, 6, 0, 90)
-pathRenameBox.PlaceholderText = "Name..."
+pathRenameBox.PlaceholderText = "Type name..."
 pathRenameBox.Text = ""
 pathRenameBox.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
 pathRenameBox.TextColor3 = Color3.new(1, 1, 1)
@@ -493,16 +876,16 @@ pathRenameBox.ClearTextOnFocus = false
 pathRenameBox.Parent = pageWalk
 Instance.new("UICorner", pathRenameBox).CornerRadius = UDim.new(0, 6)
 
-local pathRenameBtn = Instance.new("TextButton")
-pathRenameBtn.Size = UDim2.new(0, 90, 0, 28)
-pathRenameBtn.Position = UDim2.new(0, 124, 0, 90)
-pathRenameBtn.Text = "Rename"
-pathRenameBtn.BackgroundColor3 = Color3.fromRGB(90, 70, 160)
-pathRenameBtn.TextColor3 = Color3.new(1, 1, 1)
-pathRenameBtn.Font = Enum.Font.GothamBold
-pathRenameBtn.TextSize = 11
-pathRenameBtn.Parent = pageWalk
-Instance.new("UICorner", pathRenameBtn).CornerRadius = UDim.new(0, 6)
+local resetWalkNameBtn = Instance.new("TextButton")
+resetWalkNameBtn.Size = UDim2.new(0, 40, 0, 28)
+resetWalkNameBtn.Position = UDim2.new(0, 174, 0, 90)
+resetWalkNameBtn.Text = "Clr"
+resetWalkNameBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+resetWalkNameBtn.TextColor3 = Color3.new(1, 1, 1)
+resetWalkNameBtn.Font = Enum.Font.GothamBold
+resetWalkNameBtn.TextSize = 10
+resetWalkNameBtn.Parent = pageWalk
+Instance.new("UICorner", resetWalkNameBtn).CornerRadius = UDim.new(0, 6)
 
 local recordBtn = Instance.new("TextButton")
 recordBtn.Size = UDim2.new(0, 208, 0, 36)
@@ -537,10 +920,21 @@ loopBtn.TextSize = 12
 loopBtn.Parent = pageWalk
 Instance.new("UICorner", loopBtn).CornerRadius = UDim.new(0, 6)
 
+local previewBtn = Instance.new("TextButton")
+previewBtn.Size = UDim2.new(0, 208, 0, 30)
+previewBtn.Position = UDim2.new(0, 6, 0, 220)
+previewBtn.Text = "Preview : OFF"
+previewBtn.BackgroundColor3 = Color3.fromRGB(55, 65, 95)
+previewBtn.TextColor3 = Color3.new(1, 1, 1)
+previewBtn.Font = Enum.Font.GothamBold
+previewBtn.TextSize = 11
+previewBtn.Parent = pageWalk
+Instance.new("UICorner", previewBtn).CornerRadius = UDim.new(0, 6)
+
 local clearPathBtn = Instance.new("TextButton")
 clearPathBtn.Size = UDim2.new(0, 208, 0, 34)
-clearPathBtn.Position = UDim2.new(0, 6, 0, 222)
-clearPathBtn.Text = "Clear Path (this slot)"
+clearPathBtn.Position = UDim2.new(0, 6, 0, 258)
+clearPathBtn.Text = "Clear Path (slot)"
 clearPathBtn.BackgroundColor3 = Color3.fromRGB(100, 45, 45)
 clearPathBtn.TextColor3 = Color3.new(1, 1, 1)
 clearPathBtn.Font = Enum.Font.GothamBold
@@ -549,12 +943,12 @@ clearPathBtn.Parent = pageWalk
 Instance.new("UICorner", clearPathBtn).CornerRadius = UDim.new(0, 6)
 
 local pathInfo = Instance.new("TextLabel")
-pathInfo.Size = UDim2.new(1, -12, 0, 74)
-pathInfo.Position = UDim2.new(0, 6, 0, 266)
+pathInfo.Size = UDim2.new(1, -12, 0, 108)
+pathInfo.Position = UDim2.new(0, 6, 0, 302)
 pathInfo.BackgroundTransparency = 1
-pathInfo.Text = "Record = toggle start / stop recording\nPlay = toggle play / pause (keeps progress)\nLoop = repeat path continuously\nClear Path = stop + delete path only"
-pathInfo.TextColor3 = Color3.fromRGB(140, 140, 150)
-pathInfo.TextSize = 11
+pathInfo.Text = ""
+pathInfo.TextColor3 = Color3.fromRGB(155, 155, 170)
+pathInfo.TextSize = 10
 pathInfo.Font = Enum.Font.Gotham
 pathInfo.TextXAlignment = Enum.TextXAlignment.Left
 pathInfo.TextYAlignment = Enum.TextYAlignment.Top
@@ -564,11 +958,11 @@ pathInfo.Parent = pageWalk
 --------------------------- FADE ---------------------------
 local fadeElements = {
 	pageBtn,
-	slotMinus, slotPlus, renameBox, renameBtn, clearOneBtn,
+	slotMinus, slotPlus, renameBox, resetTpNameBtn, clearOneBtn,
 	saveBtn, returnBtn, autoToggle, deathToggle,
-	timerMinus, timerPlus, nearToggle, clearAllBtn,
-	pathSlotMinus, pathSlotPlus, recordBtn, playBtn, loopBtn, clearPathBtn,
-	pathRenameBox, pathRenameBtn
+	timerMinus, timerPlus, nearToggle, nearMinus, nearPlus, clearAllBtn, tpTranslateBtn,
+	pathSlotMinus, pathSlotPlus, recordBtn, playBtn, loopBtn, previewBtn, clearPathBtn,
+	pathRenameBox, resetWalkNameBtn
 }
 
 --------------------------- HELPERS ---------------------------
@@ -582,14 +976,10 @@ local function getHumanoid()
 	return char and char:FindFirstChildOfClass("Humanoid")
 end
 
-local function isCustomName(slot)
-	return slotNames[slot] ~= ("Slot " .. slot)
-end
-
-local function getRenamedSavedSlots()
+local function getSavedTpSlots()
 	local list = {}
 	for i = 1, MAX_SLOTS do
-		if isCustomName(i) and savedPositions[i] then
+		if savedPositions[i] then
 			table.insert(list, i)
 		end
 	end
@@ -607,33 +997,127 @@ local function applyTransparency()
 			end
 		end
 	end
-	transTitle.Text = "Transparency : " .. guiTransparency .. "%"
+	transTitle.Text = string.format(tr("trans"), guiTransparency)
 	local pct = guiTransparency / 100
 	sliderFill.Size = UDim2.new(pct, 0, 1, 0)
 	sliderKnob.Position = UDim2.new(pct, -9, 0.5, -9)
 end
 
+local function updateTimerLabel()
+	if autoReturnEnabled then
+		local remaining = math.max(0, math.ceil(autoReturnTime - (os.clock() - lastReturn)))
+		timerLabel.Text = string.format(tr("timerCount"), autoReturnTime, remaining)
+		timerLabel.TextColor3 = Color3.fromRGB(130, 235, 165)
+	else
+		timerLabel.Text = string.format(tr("timer"), autoReturnTime)
+		timerLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+	end
+end
+
+local function updateNearLabel()
+	nearInfoLabel.Text = string.format(tr("nearInfo"), NEAR_DISTANCE, NEAR_DISTANCE)
+end
+
+local function clearPathPreview()
+	for _, part in ipairs(pathPreviewParts) do
+		if part then
+			part:Destroy()
+		end
+	end
+	table.clear(pathPreviewParts)
+end
+
+local function rebuildPathPreview()
+	clearPathPreview()
+	if not showPathPreview then return end
+	local raw = pathData[currentSlot]
+	if not raw or #raw < 2 then return end
+
+	for i = 1, #raw, 2 do
+		local pt = raw[i]
+		local cf = (typeof(pt) == "CFrame") and pt or (type(pt) == "table" and pt.cf)
+		if cf then
+			local dot = Instance.new("Part")
+			dot.Size = Vector3.new(0.45, 0.45, 0.45)
+			dot.Anchored = true
+			dot.CanCollide = false
+			dot.Material = Enum.Material.Neon
+			dot.Color = Color3.fromRGB(70, 220, 180)
+			dot.Transparency = 0.25
+			dot.CFrame = cf * CFrame.new(0, 1.2, 0)
+			dot.Name = "GhostPathDot"
+			dot.Parent = workspace
+			table.insert(pathPreviewParts, dot)
+		end
+	end
+end
+
+local syncingNameBoxes = false
+local function syncNameBoxes()
+	syncingNameBoxes = true
+	local tpName = tpNames[currentSlot] or ("Slot " .. currentSlot)
+	local walkName = walkNames[currentSlot] or ("Slot " .. currentSlot)
+	renameBox.Text = (tpName == "Slot " .. currentSlot) and "" or tpName
+	pathRenameBox.Text = (walkName == "Slot " .. currentSlot) and "" or walkName
+	syncingNameBoxes = false
+end
+
 local function updateSlotLabel()
-	local name = slotNames[currentSlot] or ("Slot " .. currentSlot)
+	local tpName = tpNames[currentSlot] or ("Slot " .. currentSlot)
+	local walkName = walkNames[currentSlot] or ("Slot " .. currentSlot)
+
 	if savedPositions[currentSlot] then
-		slotLabel.Text = name .. "  ✓"
+		slotLabel.Text = tpName .. "  ✓"
 		slotLabel.TextColor3 = Color3.fromRGB(80, 220, 120)
 	else
-		slotLabel.Text = name
+		slotLabel.Text = tpName
 		slotLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
 	end
 
-	local poolCount = #getRenamedSavedSlots()
-	autoPoolLabel.Text = "Auto Pool : " .. poolCount .. " saved renamed slots"
+	local poolCount = #getSavedTpSlots()
+	autoPoolLabel.Text = string.format(tr("autoPool"), poolCount)
 
-	pathSlotLabel.Text = "Shared Slot : " .. currentSlot .. " (" .. name .. ")"
+	pathSlotLabel.Text = string.format(tr("sharedSlot"), currentSlot, walkName)
 	local pts = pathData[currentSlot] and #pathData[currentSlot] or 0
-	local st = isRecording and "Recording" or (isPlaying and "Walking" or "Idle")
-	pathStatus.Text = "Status : " .. st .. " | Points : " .. pts
+	local st = isRecording and tr("recording") or (isPlaying and tr("walking") or tr("idle"))
+	pathStatus.Text = string.format(tr("status"), st, pts)
 end
 
-local function updateTimerLabel()
-	timerLabel.Text = "Timer : " .. autoReturnTime .. "s"
+local function refreshLanguageUI()
+	local shortCode = LANG_SHORT[currentLang] or string.upper(currentLang)
+	title.Text = tr("title")
+	renameBox.PlaceholderText = tr("namePh")
+	pathRenameBox.PlaceholderText = tr("namePh")
+	resetTpNameBtn.Text = tr("resetShort")
+	resetWalkNameBtn.Text = tr("resetShort")
+	clearOneBtn.Text = tr("delTp")
+	saveBtn.Text = tr("save")
+	returnBtn.Text = tr("tpNow")
+	autoToggle.Text = autoReturnEnabled and tr("autoTpOn") or tr("autoTpOff")
+	deathToggle.Text = autoReturnOnDeath and tr("deathOn") or tr("deathOff")
+	timerMinus.Text = tr("timeMinus")
+	timerPlus.Text = tr("timePlus")
+	nearToggle.Text = nearOnly and tr("nearOn") or tr("nearOff")
+	clearAllBtn.Text = tr("wipeOut")
+	tpTranslateBtn.Text = string.format(tr("translate"), shortCode)
+	info.Text = tr("tpInfo")
+	pathInfo.Text = tr("walkInfo")
+	recordBtn.Text = isRecording and tr("stopRec") or tr("record")
+	playBtn.Text = isPlaying and tr("pause") or tr("play")
+	loopBtn.Text = isLooping and tr("loopOn") or tr("loopOff")
+	previewBtn.Text = showPathPreview and tr("previewOn") or tr("previewOff")
+	clearPathBtn.Text = tr("clearPath")
+	updateNearLabel()
+	applyTransparency()
+	updateTimerLabel()
+	updateSlotLabel()
+end
+
+local function cycleLanguage()
+	currentLangIndex = (currentLangIndex % #LANG_ORDER) + 1
+	currentLang = LANG_ORDER[currentLangIndex]
+	refreshLanguageUI()
+	saveCache()
 end
 
 local function removeMarker(slot)
@@ -675,7 +1159,7 @@ local function createOrUpdateMarker(slot, cframe)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.new(1, 0, 1, 0)
 	label.BackgroundTransparency = 1
-	label.Text = "👻 " .. (slotNames[slot] or ("Slot " .. slot))
+	label.Text = "👻 " .. (tpNames[slot] or ("Slot " .. slot))
 	label.TextColor3 = Color3.fromRGB(220, 200, 255)
 	label.TextStrokeTransparency = 0.4
 	label.Font = Enum.Font.GothamBold
@@ -691,6 +1175,7 @@ local function teleportToSlot(slot)
 	if not root or not pos then return false end
 	root.CFrame = pos
 	currentSlot = slot
+	syncNameBoxes()
 	updateSlotLabel()
 	return true
 end
@@ -701,26 +1186,33 @@ local function switchPage(page)
 	pageWalk.Visible = (page == "Walk")
 	pageBtn.Text = page
 	pageBtn.BackgroundColor3 = (page == "TP") and Color3.fromRGB(70, 60, 120) or Color3.fromRGB(30, 110, 90)
-	scroll.CanvasSize = UDim2.new(0, 0, 0, page == "TP" and 495 or 355)
+	scroll.CanvasSize = UDim2.new(0, 0, 0, page == "TP" and 524 or 434)
 	scroll.CanvasPosition = Vector2.new(0, 0)
+	if page == "Walk" and showPathPreview then
+		rebuildPathPreview()
+	end
 end
 
-local function applySlotRename(box)
-	local newName = box.Text
-	if newName and newName ~= "" then
-		slotNames[currentSlot] = newName
-		updateSlotLabel()
+local function setSlotNameLive(rawText, targetMode)
+	if syncingNameBoxes then return end
+	local trimmed = rawText:match("^%s*(.-)%s*$")
+	local finalName = (trimmed ~= "") and trimmed or ("Slot " .. currentSlot)
+
+	if targetMode == "Walk" then
+		walkNames[currentSlot] = finalName
+	else
+		tpNames[currentSlot] = finalName
 		local marker = worldMarkers[currentSlot]
 		if marker then
 			local bill = marker:FindFirstChildOfClass("BillboardGui")
 			local lbl = bill and bill:FindFirstChildOfClass("TextLabel")
 			if lbl then
-				lbl.Text = "👻 " .. newName
+				lbl.Text = "👻 " .. finalName
 			end
 		end
-		box.Text = ""
-		saveCache()
 	end
+	updateSlotLabel()
+	saveCache()
 end
 
 --------------------------- WALK LOGIC ---------------------------
@@ -755,9 +1247,12 @@ local function stopRecording()
 		recordConnection:Disconnect()
 		recordConnection = nil
 	end
-	recordBtn.Text = "Record"
+	recordBtn.Text = tr("record")
 	recordBtn.BackgroundColor3 = Color3.fromRGB(160, 50, 50)
 	updateSlotLabel()
+	if showPathPreview then
+		rebuildPathPreview()
+	end
 end
 
 local function stopPlaying(keepProgress)
@@ -769,7 +1264,7 @@ local function stopPlaying(keepProgress)
 
 	releaseCharacterMovement()
 
-	playBtn.Text = "Play"
+	playBtn.Text = tr("play")
 	playBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 70)
 
 	if not keepProgress then
@@ -787,7 +1282,7 @@ local function startRecording()
 	pathData[currentSlot] = {}
 	isRecording = true
 	lastSample = 0
-	recordBtn.Text = "Stop Recording"
+	recordBtn.Text = tr("stopRec")
 	recordBtn.BackgroundColor3 = Color3.fromRGB(200, 80, 40)
 
 	recordConnection = RunService.Heartbeat:Connect(function()
@@ -823,7 +1318,7 @@ end
 local function startPlaying()
 	local raw = pathData[currentSlot]
 	if not raw or #raw < 2 then
-		pathStatus.Text = "Status : No path | Points : 0"
+		pathStatus.Text = tr("noPath")
 		return
 	end
 	if isRecording then stopRecording() end
@@ -856,7 +1351,7 @@ local function startPlaying()
 	end
 
 	if #cleaned < 2 then
-		pathStatus.Text = "Status : Path too short"
+		pathStatus.Text = tr("shortPath")
 		return
 	end
 
@@ -868,7 +1363,7 @@ local function startPlaying()
 	currentPathIndex = math.clamp(currentPathIndex, 1, #currentPath)
 
 	isPlaying = true
-	playBtn.Text = "Pause"
+	playBtn.Text = tr("pause")
 	playBtn.BackgroundColor3 = Color3.fromRGB(180, 60, 50)
 	updateSlotLabel()
 
@@ -991,7 +1486,7 @@ local function startPlaying()
 			isPlaying = false
 			currentPathIndex = 1
 			currentPath = nil
-			playBtn.Text = "Play"
+			playBtn.Text = tr("play")
 			playBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 70)
 			updateSlotLabel()
 		end
@@ -1040,12 +1535,12 @@ clearAllBtn.MouseButton1Click:Connect(function()
 		clearAllConfirm = true
 		clearAllSeq += 1
 		local seq = clearAllSeq
-		clearAllBtn.Text = "Confirm?\n3s"
+		clearAllBtn.Text = tr("confirm")
 		clearAllBtn.BackgroundColor3 = Color3.fromRGB(180, 80, 40)
 		task.delay(3, function()
 			if clearAllConfirm and clearAllSeq == seq then
 				clearAllConfirm = false
-				clearAllBtn.Text = "Wipe All\n(TP+Path)"
+				clearAllBtn.Text = tr("wipeOut")
 				clearAllBtn.BackgroundColor3 = Color3.fromRGB(100, 40, 40)
 			end
 		end)
@@ -1053,17 +1548,18 @@ clearAllBtn.MouseButton1Click:Connect(function()
 		clearAllConfirm = false
 		clearAllSeq += 1
 		clearAllMarkers()
+		clearPathPreview()
 		savedPositions = {}
 		pathData = {}
 		currentPath = nil
 		currentPathIndex = 1
 		clearCacheFile()
 		updateSlotLabel()
-		clearAllBtn.Text = "Cleared!"
+		clearAllBtn.Text = tr("cleared")
 		clearAllBtn.BackgroundColor3 = Color3.fromRGB(40, 120, 60)
 		task.delay(0.8, function()
 			if not clearAllConfirm then
-				clearAllBtn.Text = "Wipe All\n(TP+Path)"
+				clearAllBtn.Text = tr("wipeOut")
 				clearAllBtn.BackgroundColor3 = Color3.fromRGB(100, 40, 40)
 			end
 		end)
@@ -1076,6 +1572,7 @@ closeBtn.MouseButton1Click:Connect(function()
 	stopRecording()
 	stopPlaying(false)
 	clearAllMarkers()
+	clearPathPreview()
 	gui:Destroy()
 end)
 
@@ -1091,24 +1588,49 @@ gui.Destroying:Connect(function()
 	end
 	releaseCharacterMovement()
 	clearAllMarkers()
+	clearPathPreview()
 end)
 
 minBtn.MouseButton1Click:Connect(function()
+	if isMinAnimating then return end
+	isMinAnimating = true
 	isMinimized = not isMinimized
+
 	if isMinimized then
 		scroll.Visible = false
 		pageBtn.Visible = false
-		main.Size = UDim2.new(0, 60, 0, 32)
 		title.Visible = false
-		minBtn.Position = UDim2.new(0, 4, 0, 4)
 		closeBtn.Visible = false
+		minBtn.Position = UDim2.new(0, 4, 0, 4)
+
+		local tw = TweenService:Create(main, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, 60, 0, 32)
+		})
+		TweenService:Create(mainStroke, TweenInfo.new(0.22), {
+			Color = Color3.fromRGB(0, 235, 255),
+			Transparency = 0.15
+		}):Play()
+		tw:Play()
+		tw.Completed:Connect(function()
+			isMinAnimating = false
+		end)
 	else
-		scroll.Visible = true
-		pageBtn.Visible = true
-		main.Size = UDim2.new(0, 230, 0, 360)
-		title.Visible = true
-		minBtn.Position = UDim2.new(1, -54, 0, 4)
-		closeBtn.Visible = true
+		local tw = TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 230, 0, 360)
+		})
+		TweenService:Create(mainStroke, TweenInfo.new(0.25), {
+			Color = Color3.fromRGB(120, 85, 255),
+			Transparency = 0.55
+		}):Play()
+		tw:Play()
+		tw.Completed:Connect(function()
+			scroll.Visible = true
+			pageBtn.Visible = true
+			title.Visible = true
+			minBtn.Position = UDim2.new(1, -54, 0, 4)
+			closeBtn.Visible = true
+			isMinAnimating = false
+		end)
 	end
 end)
 
@@ -1118,15 +1640,54 @@ end)
 
 local function changeSlot(d)
 	currentSlot = math.clamp(currentSlot + d, 1, MAX_SLOTS)
+	syncNameBoxes()
 	updateSlotLabel()
+	if showPathPreview then
+		rebuildPathPreview()
+	end
 end
 slotPlus.MouseButton1Click:Connect(function() changeSlot(1) end)
 slotMinus.MouseButton1Click:Connect(function() changeSlot(-1) end)
 pathSlotPlus.MouseButton1Click:Connect(function() changeSlot(1) end)
 pathSlotMinus.MouseButton1Click:Connect(function() changeSlot(-1) end)
 
-renameBtn.MouseButton1Click:Connect(function() applySlotRename(renameBox) end)
-pathRenameBtn.MouseButton1Click:Connect(function() applySlotRename(pathRenameBox) end)
+renameBox:GetPropertyChangedSignal("Text"):Connect(function()
+	setSlotNameLive(renameBox.Text, "TP")
+end)
+renameBox.FocusLost:Connect(function()
+	setSlotNameLive(renameBox.Text, "TP")
+end)
+
+pathRenameBox:GetPropertyChangedSignal("Text"):Connect(function()
+	setSlotNameLive(pathRenameBox.Text, "Walk")
+end)
+pathRenameBox.FocusLost:Connect(function()
+	setSlotNameLive(pathRenameBox.Text, "Walk")
+end)
+
+resetTpNameBtn.MouseButton1Click:Connect(function()
+	tpNames[currentSlot] = "Slot " .. currentSlot
+	syncNameBoxes()
+	local marker = worldMarkers[currentSlot]
+	if marker then
+		local bill = marker:FindFirstChildOfClass("BillboardGui")
+		local lbl = bill and bill:FindFirstChildOfClass("TextLabel")
+		if lbl then
+			lbl.Text = "👻 " .. tpNames[currentSlot]
+		end
+	end
+	updateSlotLabel()
+	saveCache()
+end)
+
+resetWalkNameBtn.MouseButton1Click:Connect(function()
+	walkNames[currentSlot] = "Slot " .. currentSlot
+	syncNameBoxes()
+	updateSlotLabel()
+	saveCache()
+end)
+
+tpTranslateBtn.MouseButton1Click:Connect(cycleLanguage)
 
 clearOneBtn.MouseButton1Click:Connect(function()
 	removeMarker(currentSlot)
@@ -1154,10 +1715,10 @@ saveBtn.MouseButton1Click:Connect(function()
 
 	saveSeq += 1
 	local seq = saveSeq
-	saveBtn.Text = "Saved!"
+	saveBtn.Text = tr("saved")
 	task.delay(0.6, function()
 		if saveSeq == seq then
-			saveBtn.Text = "Save"
+			saveBtn.Text = tr("save")
 		end
 	end)
 end)
@@ -1169,29 +1730,30 @@ end)
 autoToggle.MouseButton1Click:Connect(function()
 	autoReturnEnabled = not autoReturnEnabled
 	if autoReturnEnabled then
-		autoToggle.Text = "Auto Cycle\nON"
+		autoToggle.Text = tr("autoTpOn")
 		autoToggle.BackgroundColor3 = Color3.fromRGB(30, 140, 60)
 		autoCycleIndex = 1
 		lastReturn = os.clock()
 	else
-		autoToggle.Text = "Auto Cycle\nOFF"
+		autoToggle.Text = tr("autoTpOff")
 		autoToggle.BackgroundColor3 = Color3.fromRGB(140, 40, 40)
 	end
+	updateTimerLabel()
 end)
 
 deathToggle.MouseButton1Click:Connect(function()
 	autoReturnOnDeath = not autoReturnOnDeath
-	deathToggle.Text = autoReturnOnDeath and "On Respawn\nON" or "On Respawn\nOFF"
+	deathToggle.Text = autoReturnOnDeath and tr("deathOn") or tr("deathOff")
 	deathToggle.BackgroundColor3 = autoReturnOnDeath and Color3.fromRGB(30, 140, 60) or Color3.fromRGB(140, 40, 40)
 end)
 
 nearToggle.MouseButton1Click:Connect(function()
 	nearOnly = not nearOnly
 	if nearOnly then
-		nearToggle.Text = "Near Only\nON"
+		nearToggle.Text = tr("nearOn")
 		nearToggle.BackgroundColor3 = Color3.fromRGB(30, 100, 140)
 	else
-		nearToggle.Text = "Near Only\nOFF"
+		nearToggle.Text = tr("nearOff")
 		nearToggle.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
 		for _, m in pairs(worldMarkers) do
 			if m then
@@ -1202,6 +1764,14 @@ nearToggle.MouseButton1Click:Connect(function()
 		end
 	end
 end)
+
+local function stepNearDistance(delta)
+	NEAR_DISTANCE = math.clamp(NEAR_DISTANCE + delta, NEAR_MIN, NEAR_MAX)
+	updateNearLabel()
+	saveCache()
+end
+nearMinus.MouseButton1Click:Connect(function() stepNearDistance(-NEAR_STEP) end)
+nearPlus.MouseButton1Click:Connect(function() stepNearDistance(NEAR_STEP) end)
 
 recordBtn.MouseButton1Click:Connect(function()
 	if isRecording then
@@ -1221,8 +1791,15 @@ end)
 
 loopBtn.MouseButton1Click:Connect(function()
 	isLooping = not isLooping
-	loopBtn.Text = isLooping and "Loop : ON" or "Loop : OFF"
+	loopBtn.Text = isLooping and tr("loopOn") or tr("loopOff")
 	loopBtn.BackgroundColor3 = isLooping and Color3.fromRGB(30, 120, 100) or Color3.fromRGB(50, 50, 70)
+end)
+
+previewBtn.MouseButton1Click:Connect(function()
+	showPathPreview = not showPathPreview
+	previewBtn.Text = showPathPreview and tr("previewOn") or tr("previewOff")
+	previewBtn.BackgroundColor3 = showPathPreview and Color3.fromRGB(35, 135, 125) or Color3.fromRGB(55, 65, 95)
+	rebuildPathPreview()
 end)
 
 clearPathBtn.MouseButton1Click:Connect(function()
@@ -1231,22 +1808,32 @@ clearPathBtn.MouseButton1Click:Connect(function()
 	pathData[currentSlot] = nil
 	currentPath = nil
 	currentPathIndex = 1
+	clearPathPreview()
 	updateSlotLabel()
 end)
 
 --------------------------- LOOPS ---------------------------
 local nearAccum = 0
+local timerAccum = 0
 RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
-	if autoReturnEnabled and (now - lastReturn) >= autoReturnTime then
-		local list = getRenamedSavedSlots()
-		if #list > 0 then
-			if autoCycleIndex > #list then
-				autoCycleIndex = 1
-			end
-			if teleportToSlot(list[autoCycleIndex]) then
-				autoCycleIndex += 1
-				lastReturn = now
+	if autoReturnEnabled then
+		timerAccum += dt
+		if timerAccum >= 0.1 then
+			timerAccum = 0
+			updateTimerLabel()
+		end
+		if (now - lastReturn) >= autoReturnTime then
+			local list = getSavedTpSlots()
+			if #list > 0 then
+				if autoCycleIndex > #list then
+					autoCycleIndex = 1
+				end
+				if teleportToSlot(list[autoCycleIndex]) then
+					autoCycleIndex += 1
+					lastReturn = now
+					updateTimerLabel()
+				end
 			end
 		end
 	end
@@ -1302,11 +1889,10 @@ local function addPressEffect(btn)
 end
 
 for _, btn in ipairs({
-	saveBtn, returnBtn, autoToggle, deathToggle, nearToggle, clearAllBtn,
-	recordBtn, playBtn, loopBtn, clearPathBtn,
+	saveBtn, returnBtn, autoToggle, deathToggle, nearToggle, nearMinus, nearPlus, clearAllBtn, tpTranslateBtn,
+	recordBtn, playBtn, loopBtn, previewBtn, clearPathBtn,
 	slotMinus, slotPlus, pathSlotMinus, pathSlotPlus,
-	renameBtn, clearOneBtn, timerMinus, timerPlus, pageBtn, minBtn, closeBtn,
-	pathRenameBtn
+	resetTpNameBtn, resetWalkNameBtn, clearOneBtn, timerMinus, timerPlus, pageBtn, minBtn, closeBtn
 }) do
 	if btn then addPressEffect(btn) end
 end
@@ -1319,6 +1905,5 @@ for slot, cf in pairs(savedPositions) do
 	end
 end
 switchPage("TP")
-updateSlotLabel()
-updateTimerLabel()
-applyTransparency()
+syncNameBoxes()
+refreshLanguageUI()
