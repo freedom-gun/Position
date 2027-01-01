@@ -31,7 +31,9 @@ local PAUSE_LEVELS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }
 local pauseLevelIndex = 1
 local loopAcrossSlots = true
 
-local currentTheme = "rust" -- "rust" (Gelap / Besi Karat) | "wood" (Terang / Kayu)
+-- "lightable" (terang mirip Light Able UI Kit) | "cyber" (gelap neon)
+local DEFAULT_THEME = "lightable"
+local currentTheme = DEFAULT_THEME
 
 local LANG_ORDER = { "en", "id", "es", "tl", "ru", "zh" }
 local LANG_SHORT = { en = "EN", id = "ID", es = "ES", tl = "TL", ru = "RU", zh = "ZH" }
@@ -55,7 +57,7 @@ local LOCALES = {
 		pauseStep = "Pause : %ds", previewOff = "Preview : OFF", previewOn = "Preview : ON",
 		clearThisPath = "Clear this path",
 		walkInfo = "Record : capture walk path\nPlay : run slot chain\nReverse : 1->N then N->1\nLoop : repeat 1->N->1\nPause : wait 0-10s at end\nPreview : show path dots",
-		translate = "Lang : %s", themeBtn = "Theme : %s", themeRust = "Rust", themeWood = "Wood",
+		translate = "Lang : %s", themeBtn = "Theme : %s", themeLight = "Light Able", themeCyber = "Cyber",
 		namePh = "Type name...", saved = "Saved!",
 	},
 	id = {
@@ -74,53 +76,59 @@ local LOCALES = {
 		pauseStep = "Jeda : %dd", previewOff = "Intip : OFF", previewOn = "Intip : ON",
 		clearThisPath = "Clear this path",
 		walkInfo = "Rekam : rekam rute jalan\nJalan : putar rute berantai\nBalik : 1->N lalu N->1\nUlang : loop 1->N->1\nJeda : tunggu 0-10d di akhir\nIntip : tampilkan titik rute",
-		translate = "Bahasa : %s", themeBtn = "Tema : %s", themeRust = "Karat", themeWood = "Kayu",
+		translate = "Bahasa : %s", themeBtn = "Tema : %s", themeLight = "Light Able", themeCyber = "Cyber",
 		namePh = "Ketik nama...", saved = "Aman!",
 	},
 }
 
 local THEMES = {
-	rust = {
-		mainBg = Color3.fromRGB(34, 26, 24),
-		grad0 = Color3.fromRGB(54, 34, 28),
-		gradMid = Color3.fromRGB(34, 27, 25),
-		grad1 = Color3.fromRGB(46, 36, 33),
-		headerBg = Color3.fromRGB(46, 33, 29),
-		shimmer = Color3.fromRGB(214, 118, 62),
-		border0 = Color3.fromRGB(196, 92, 42),
-		borderMid = Color3.fromRGB(122, 68, 46),
-		border1 = Color3.fromRGB(228, 152, 86),
-		textMain = Color3.fromRGB(242, 228, 216),
-		textMuted = Color3.fromRGB(190, 168, 152),
-		textAccent = Color3.fromRGB(232, 138, 76),
-		boxBg = Color3.fromRGB(26, 21, 20),
-		btnNeutral = Color3.fromRGB(64, 50, 45),
-		btnPrimary = Color3.fromRGB(138, 72, 38),
-		btnDanger = Color3.fromRGB(136, 46, 38),
-		btnOk = Color3.fromRGB(66, 112, 80),
-		strokeBtn = Color3.fromRGB(198, 114, 64),
-		resizeBg = Color3.fromRGB(182, 92, 46),
+	lightable = {
+		mainBg = Color3.fromRGB(244, 248, 253),
+		grad0 = Color3.fromRGB(248, 251, 255),
+		gradMid = Color3.fromRGB(239, 246, 253),
+		grad1 = Color3.fromRGB(228, 240, 252),
+		headerBg = Color3.fromRGB(255, 255, 255),
+		shimmer = Color3.fromRGB(24, 144, 255),
+		border0 = Color3.fromRGB(24, 144, 255),
+		borderMid = Color3.fromRGB(115, 198, 255),
+		border1 = Color3.fromRGB(0, 196, 212),
+		textMain = Color3.fromRGB(28, 42, 62),
+		textMuted = Color3.fromRGB(106, 124, 148),
+		textAccent = Color3.fromRGB(14, 126, 232),
+		boxBg = Color3.fromRGB(255, 255, 255),
+		btnNeutral = Color3.fromRGB(234, 242, 250),
+		btnPrimary = Color3.fromRGB(24, 144, 255),
+		btnDanger = Color3.fromRGB(226, 78, 96),
+		btnOk = Color3.fromRGB(24, 176, 148),
+		btnText = Color3.fromRGB(28, 42, 62),
+		btnAccentText = Color3.fromRGB(255, 255, 255),
+		strokeBtn = Color3.fromRGB(186, 214, 238),
+		resizeBg = Color3.fromRGB(24, 144, 255),
+		markerColor = Color3.fromRGB(24, 144, 255),
 	},
-	wood = {
-		mainBg = Color3.fromRGB(214, 184, 148),
-		grad0 = Color3.fromRGB(228, 199, 162),
-		gradMid = Color3.fromRGB(205, 173, 134),
-		grad1 = Color3.fromRGB(188, 153, 114),
-		headerBg = Color3.fromRGB(178, 141, 102),
-		shimmer = Color3.fromRGB(255, 234, 196),
-		border0 = Color3.fromRGB(122, 78, 42),
-		borderMid = Color3.fromRGB(168, 116, 66),
-		border1 = Color3.fromRGB(96, 60, 32),
-		textMain = Color3.fromRGB(42, 27, 16),
-		textMuted = Color3.fromRGB(84, 58, 37),
-		textAccent = Color3.fromRGB(118, 62, 24),
-		boxBg = Color3.fromRGB(236, 214, 186),
-		btnNeutral = Color3.fromRGB(162, 126, 90),
-		btnPrimary = Color3.fromRGB(124, 86, 52),
-		btnDanger = Color3.fromRGB(156, 64, 52),
-		btnOk = Color3.fromRGB(78, 118, 82),
-		strokeBtn = Color3.fromRGB(108, 68, 38),
-		resizeBg = Color3.fromRGB(112, 68, 36),
+	cyber = {
+		mainBg = Color3.fromRGB(10, 16, 28),
+		grad0 = Color3.fromRGB(14, 34, 58),
+		gradMid = Color3.fromRGB(10, 18, 32),
+		grad1 = Color3.fromRGB(24, 16, 46),
+		headerBg = Color3.fromRGB(12, 22, 38),
+		shimmer = Color3.fromRGB(0, 229, 255),
+		border0 = Color3.fromRGB(0, 210, 255),
+		borderMid = Color3.fromRGB(130, 72, 255),
+		border1 = Color3.fromRGB(0, 255, 215),
+		textMain = Color3.fromRGB(228, 248, 255),
+		textMuted = Color3.fromRGB(140, 178, 208),
+		textAccent = Color3.fromRGB(0, 229, 255),
+		boxBg = Color3.fromRGB(8, 14, 24),
+		btnNeutral = Color3.fromRGB(24, 38, 62),
+		btnPrimary = Color3.fromRGB(0, 132, 188),
+		btnDanger = Color3.fromRGB(168, 44, 82),
+		btnOk = Color3.fromRGB(16, 136, 122),
+		btnText = Color3.fromRGB(255, 255, 255),
+		btnAccentText = Color3.fromRGB(255, 255, 255),
+		strokeBtn = Color3.fromRGB(36, 206, 255),
+		resizeBg = Color3.fromRGB(0, 175, 225),
+		markerColor = Color3.fromRGB(0, 229, 255),
 	},
 }
 
@@ -130,7 +138,7 @@ local function tr(key)
 end
 
 local CACHE_DIR = "HamimSfyPositionSaver_Cache"
-local CACHE_FILE = string.format("%s/place_%d.json", CACHE_DIR, game.PlaceId)
+local CACHE_FILE = string.format("%s/place_%d_lightable.json", CACHE_DIR, game.PlaceId)
 local hasFileApi = (type(writefile) == "function") and (type(readfile) == "function") and (type(isfile) == "function")
 
 local savedPositions, tpNames, walkNames, worldMarkers = {}, {}, {}, {}
@@ -242,7 +250,7 @@ local MIN_H, MAX_H = 260, 640
 local main = Instance.new("Frame")
 main.Size = FULL_SIZE
 main.Position = UDim2.new(0, 20, 0, 70)
-main.BackgroundColor3 = THEMES.rust.mainBg
+main.BackgroundColor3 = THEMES.lightable.mainBg
 main.BackgroundTransparency = 0
 main.BorderSizePixel = 0
 main.Active = true
@@ -250,33 +258,33 @@ main.Draggable = true
 main.ClipsDescendants = true
 main.ZIndex = 2
 main.Parent = gui
-Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 12)
 
 local mainGrad = Instance.new("UIGradient")
 mainGrad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, THEMES.rust.grad0),
-	ColorSequenceKeypoint.new(0.5, THEMES.rust.gradMid),
-	ColorSequenceKeypoint.new(1, THEMES.rust.grad1),
+	ColorSequenceKeypoint.new(0, THEMES.lightable.grad0),
+	ColorSequenceKeypoint.new(0.5, THEMES.lightable.gradMid),
+	ColorSequenceKeypoint.new(1, THEMES.lightable.grad1),
 })
 mainGrad.Rotation = 135
 mainGrad.Parent = main
 
 local mainStroke = Instance.new("UIStroke")
-mainStroke.Thickness = 2
-mainStroke.Transparency = 0.08
+mainStroke.Thickness = 1.6
+mainStroke.Transparency = 0.15
 mainStroke.Parent = main
 
 local borderGrad = Instance.new("UIGradient")
 borderGrad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, THEMES.rust.border0),
-	ColorSequenceKeypoint.new(0.5, THEMES.rust.borderMid),
-	ColorSequenceKeypoint.new(1, THEMES.rust.border1),
+	ColorSequenceKeypoint.new(0, THEMES.lightable.border0),
+	ColorSequenceKeypoint.new(0.5, THEMES.lightable.borderMid),
+	ColorSequenceKeypoint.new(1, THEMES.lightable.border1),
 })
 borderGrad.Parent = mainStroke
 
 local blackoutOverlay = Instance.new("Frame")
 blackoutOverlay.Size = UDim2.new(1, 0, 1, 0)
-blackoutOverlay.BackgroundColor3 = Color3.fromRGB(210, 110, 50)
+blackoutOverlay.BackgroundColor3 = Color3.fromRGB(24, 144, 255)
 blackoutOverlay.BackgroundTransparency = 1
 blackoutOverlay.ZIndex = 60
 blackoutOverlay.Visible = false
@@ -284,20 +292,20 @@ blackoutOverlay.Parent = main
 
 local headerBar = Instance.new("Frame")
 headerBar.Size = UDim2.new(1, 0, 0, 34)
-headerBar.BackgroundColor3 = THEMES.rust.headerBg
+headerBar.BackgroundColor3 = THEMES.lightable.headerBg
 headerBar.BorderSizePixel = 0
 headerBar.ClipsDescendants = true
-headerBar.ZIndex = 5
+headerBar.ZIndex = 8
 headerBar.Parent = main
 
-local headerShimmer = Instance.new("Frame")
-headerShimmer.Size = UDim2.new(0.35, 0, 1, 0)
-headerShimmer.Position = UDim2.new(-0.35, 0, 0, 0)
-headerShimmer.BackgroundColor3 = THEMES.rust.shimmer
-headerShimmer.BackgroundTransparency = 0.88
-headerShimmer.BorderSizePixel = 0
-headerShimmer.ZIndex = 5
-headerShimmer.Parent = headerBar
+local headerDivider = Instance.new("Frame")
+headerDivider.Size = UDim2.new(1, 0, 0, 1)
+headerDivider.Position = UDim2.new(0, 0, 1, -1)
+headerDivider.BackgroundColor3 = THEMES.lightable.strokeBtn
+headerDivider.BackgroundTransparency = 0.35
+headerDivider.BorderSizePixel = 0
+headerDivider.ZIndex = 9
+headerDivider.Parent = headerBar
 
 local pageBtn = Instance.new("TextButton")
 pageBtn.Size = UDim2.new(0, 46, 0, 24)
@@ -306,7 +314,7 @@ pageBtn.Text = "TP"
 pageBtn.TextColor3 = Color3.new(1, 1, 1)
 pageBtn.Font = Enum.Font.GothamBold
 pageBtn.TextSize = 12
-pageBtn.ZIndex = 8
+pageBtn.ZIndex = 12
 pageBtn.Parent = headerBar
 Instance.new("UICorner", pageBtn).CornerRadius = UDim.new(0, 6)
 
@@ -315,11 +323,11 @@ title.Size = UDim2.new(1, -116, 0, 26)
 title.Position = UDim2.new(0, 56, 0, 4)
 title.BackgroundTransparency = 1
 title.Text = "HamimSfy"
-title.TextColor3 = THEMES.rust.textMain
+title.TextColor3 = THEMES.lightable.textMain
 title.TextSize = 13
 title.Font = Enum.Font.GothamBlack
 title.TextXAlignment = Enum.TextXAlignment.Center
-title.ZIndex = 8
+title.ZIndex = 11
 title.Parent = headerBar
 
 local minBtn = Instance.new("TextButton")
@@ -329,7 +337,7 @@ minBtn.Text = "—"
 minBtn.TextColor3 = Color3.new(1, 1, 1)
 minBtn.Font = Enum.Font.GothamBold
 minBtn.TextSize = 14
-minBtn.ZIndex = 8
+minBtn.ZIndex = 12
 minBtn.Parent = headerBar
 Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
 
@@ -340,7 +348,7 @@ closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.new(1, 1, 1)
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 12
-closeBtn.ZIndex = 8
+closeBtn.ZIndex = 12
 closeBtn.Parent = headerBar
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 
@@ -368,7 +376,7 @@ pageWalk.Parent = scroll
 local resizeHandle = Instance.new("TextButton")
 resizeHandle.Size = UDim2.new(0, 20, 0, 20)
 resizeHandle.Position = UDim2.new(1, -20, 1, -20)
-resizeHandle.BackgroundColor3 = THEMES.rust.resizeBg
+resizeHandle.BackgroundColor3 = THEMES.lightable.resizeBg
 resizeHandle.Text = "◢"
 resizeHandle.TextColor3 = Color3.new(1, 1, 1)
 resizeHandle.Font = Enum.Font.GothamBold
@@ -379,21 +387,19 @@ Instance.new("UICorner", resizeHandle).CornerRadius = UDim.new(0, 4)
 
 local styledButtons = {}
 local function styleBtn(btn, role, strokeColor)
-	btn.TextColor3 = Color3.new(1, 1, 1)
 	btn.ZIndex = 7
 	local st = Instance.new("UIStroke")
-	st.Color = strokeColor or THEMES.rust.strokeBtn
-	st.Thickness = 1.1
-	st.Transparency = 0.35
+	st.Color = strokeColor or THEMES.lightable.strokeBtn
+	st.Thickness = 1
+	st.Transparency = 0.2
 	st.Parent = btn
-	styledButtons[btn] = { role = role or "neutral", stroke = st, overrideColor = nil }
+	styledButtons[btn] = { role = role or "neutral", stroke = st, overrideRole = nil }
 end
-local function setBtnColor(btn, color)
-	btn.BackgroundColor3 = color
-	if styledButtons[btn] then styledButtons[btn].overrideColor = color end
+local function setBtnRole(btn, role)
+	if styledButtons[btn] then styledButtons[btn].overrideRole = role end
 end
 local function clearBtnOverride(btn)
-	if styledButtons[btn] then styledButtons[btn].overrideColor = nil end
+	if styledButtons[btn] then styledButtons[btn].overrideRole = nil end
 end
 
 --------------------------- TP PAGE ---------------------------
@@ -430,7 +436,7 @@ local sliderFill = Instance.new("Frame"); sliderFill.Size = UDim2.new(0, 0, 1, 0
 local sliderKnob = Instance.new("Frame"); sliderKnob.Size = UDim2.new(0, 18, 0, 18); sliderKnob.Position = UDim2.new(0, -9, 0.5, -9); sliderKnob.BorderSizePixel = 0; sliderKnob.ZIndex = 9; sliderKnob.Parent = sliderTrack; Instance.new("UICorner", sliderKnob).CornerRadius = UDim.new(1, 0); local knobStroke = Instance.new("UIStroke", sliderKnob)
 
 local tpTranslateBtn = Instance.new("TextButton"); tpTranslateBtn.Size = UDim2.new(0.48, -4, 0, 30); tpTranslateBtn.Position = UDim2.new(0, 6, 0, 392); tpTranslateBtn.Text = "Lang : EN"; tpTranslateBtn.Font = Enum.Font.GothamBold; tpTranslateBtn.TextSize = 11; tpTranslateBtn.Parent = pageTP; Instance.new("UICorner", tpTranslateBtn).CornerRadius = UDim.new(0, 7); styleBtn(tpTranslateBtn, "primary")
-local themeBtn = Instance.new("TextButton"); themeBtn.Size = UDim2.new(0.48, -4, 0, 30); themeBtn.Position = UDim2.new(0.5, 2, 0, 392); themeBtn.Text = "Theme : Rust"; themeBtn.Font = Enum.Font.GothamBold; themeBtn.TextSize = 11; themeBtn.Parent = pageTP; Instance.new("UICorner", themeBtn).CornerRadius = UDim.new(0, 7); styleBtn(themeBtn, "neutral")
+local themeBtn = Instance.new("TextButton"); themeBtn.Size = UDim2.new(0.48, -4, 0, 30); themeBtn.Position = UDim2.new(0.5, 2, 0, 392); themeBtn.Text = "Theme : Light Able"; themeBtn.Font = Enum.Font.GothamBold; themeBtn.TextSize = 11; themeBtn.Parent = pageTP; Instance.new("UICorner", themeBtn).CornerRadius = UDim.new(0, 7); styleBtn(themeBtn, "neutral")
 
 local info = Instance.new("TextLabel"); info.Size = UDim2.new(1, -12, 0, 118); info.Position = UDim2.new(0, 6, 0, 430); info.BackgroundTransparency = 1; info.Text = ""; info.TextSize = 10; info.Font = Enum.Font.Gotham; info.TextXAlignment = Enum.TextXAlignment.Left; info.TextYAlignment = Enum.TextYAlignment.Top; info.TextWrapped = true; info.ZIndex = 7; info.Parent = pageTP
 
@@ -523,7 +529,8 @@ local function applyTransparency()
 end
 
 local function applyTheme()
-	local th = THEMES[currentTheme] or THEMES.rust
+	local th = THEMES[currentTheme] or THEMES.lightable
+
 	main.BackgroundColor3 = th.mainBg
 	mainGrad.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, th.grad0),
@@ -531,7 +538,7 @@ local function applyTheme()
 		ColorSequenceKeypoint.new(1, th.grad1),
 	})
 	headerBar.BackgroundColor3 = th.headerBg
-	headerShimmer.BackgroundColor3 = th.shimmer
+	headerDivider.BackgroundColor3 = th.strokeBtn
 	borderGrad.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, th.border0),
 		ColorSequenceKeypoint.new(0.5, th.borderMid),
@@ -544,22 +551,33 @@ local function applyTheme()
 
 	renameBox.BackgroundColor3 = th.boxBg; renameBox.TextColor3 = th.textMain; renameBox.PlaceholderColor3 = th.textMuted; renameStroke.Color = th.strokeBtn
 	pathRenameBox.BackgroundColor3 = th.boxBg; pathRenameBox.TextColor3 = th.textMain; pathRenameBox.PlaceholderColor3 = th.textMuted; pathRenameStroke.Color = th.strokeBtn
-	sliderTrack.BackgroundColor3 = th.boxBg; sliderFill.BackgroundColor3 = th.textAccent; sliderKnob.BackgroundColor3 = th.textMain; knobStroke.Color = th.strokeBtn
+	sliderTrack.BackgroundColor3 = th.boxBg; sliderFill.BackgroundColor3 = th.textAccent; sliderKnob.BackgroundColor3 = th.btnPrimary; knobStroke.Color = th.boxBg
 
 	pageBtn.BackgroundColor3 = (currentPage == "TP") and th.btnPrimary or th.btnOk
 	minBtn.BackgroundColor3 = th.btnPrimary
 	closeBtn.BackgroundColor3 = th.btnDanger
 
 	for btn, data in pairs(styledButtons) do
+		local effRole = data.overrideRole or data.role
 		if data.stroke then data.stroke.Color = th.strokeBtn end
-		if not data.overrideColor then
-			btn.BackgroundColor3 = (data.role == "primary" and th.btnPrimary) or (data.role == "danger" and th.btnDanger) or (data.role == "ok" and th.btnOk) or th.btnNeutral
+		if effRole == "primary" then
+			btn.BackgroundColor3 = th.btnPrimary
+			btn.TextColor3 = th.btnAccentText
+		elseif effRole == "danger" then
+			btn.BackgroundColor3 = th.btnDanger
+			btn.TextColor3 = th.btnAccentText
+		elseif effRole == "ok" then
+			btn.BackgroundColor3 = th.btnOk
+			btn.TextColor3 = th.btnAccentText
+		else
+			btn.BackgroundColor3 = th.btnNeutral
+			btn.TextColor3 = th.btnText
 		end
 	end
 end
 
 local function updateTimerLabel()
-	local th = THEMES[currentTheme] or THEMES.rust
+	local th = THEMES[currentTheme] or THEMES.lightable
 	if autoReturnEnabled then
 		local rem = math.max(0, math.ceil(autoReturnTime - (os.clock() - lastReturn)))
 		timerLabel.Text = string.format(tr("timerCount"), autoReturnTime, rem)
@@ -603,6 +621,7 @@ local function onPlaybackReachedSlot(slot, isReversePass)
 	end
 end
 local function rebuildPathPreview()
+	local th = THEMES[currentTheme] or THEMES.lightable
 	clearPathPreview(); if not showPathPreview then return end
 	for slot = 1, MAX_SLOTS do
 		local raw = pathData[slot]
@@ -617,12 +636,12 @@ local function rebuildPathPreview()
 					local dot = Instance.new("Part")
 					dot.Size = isActive and Vector3.new(0.55, 0.55, 0.55) or Vector3.new(0.4, 0.4, 0.4)
 					dot.Anchored = true; dot.CanCollide = false; dot.Material = Enum.Material.Neon
-					dot.Color = (type(pt) == "table" and pt.pause and pt.pause > 0) and Color3.fromRGB(235, 185, 65) or (isActive and Color3.fromRGB(224, 134, 72) or Color3.fromRGB(112, 182, 128))
+					dot.Color = (type(pt) == "table" and pt.pause and pt.pause > 0) and Color3.fromRGB(235, 185, 65) or (isActive and th.markerColor or th.btnOk)
 					dot.Transparency = isActive and 0.15 or 0.45
 					dot.CFrame = cf * CFrame.new(0, 1.2, 0); dot.Name = "HamimSfyPathDot_" .. slot; dot.Parent = workspace
 					if i == 1 then
 						local bill = Instance.new("BillboardGui"); bill.Size = UDim2.new(0, 96, 0, 22); bill.StudsOffset = Vector3.new(0, 1.6, 0); bill.AlwaysOnTop = true; bill.Parent = dot
-						local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(1, 0, 1, 0); lbl.BackgroundTransparency = 1; lbl.Text = "S" .. slot .. " · " .. (walkNames[slot] or ("Slot " .. slot)); lbl.TextColor3 = isActive and Color3.fromRGB(255, 220, 175) or Color3.fromRGB(196, 232, 200); lbl.TextStrokeTransparency = 0.45; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 11; lbl.Parent = bill
+						local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(1, 0, 1, 0); lbl.BackgroundTransparency = 1; lbl.Text = "S" .. slot .. " · " .. (walkNames[slot] or ("Slot " .. slot)); lbl.TextColor3 = th.textMain; lbl.TextStrokeTransparency = 0.65; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 11; lbl.Parent = bill
 					end
 					table.insert(slotParts, dot); table.insert(pathPreviewParts, dot)
 				end
@@ -641,21 +660,28 @@ local function syncNameBoxes()
 end
 
 local function refreshQuickSlotButtons()
-	local th = THEMES[currentTheme] or THEMES.rust
+	local th = THEMES[currentTheme] or THEMES.lightable
 	local pageStart = math.floor((currentSlot - 1) / QUICK_SLOT_COUNT) * QUICK_SLOT_COUNT + 1
 	local pageEnd = math.min(MAX_SLOTS, pageStart + QUICK_SLOT_COUNT - 1)
 	pathBankLabel.Text = string.format(tr("bankRange"), pageStart, pageEnd)
 	for i, btn in ipairs(quickSlotButtons) do
 		local slotNum = pageStart + i - 1; btn.Text = tostring(slotNum)
 		local infoObj = styledButtons[btn]; local hasPath = pathData[slotNum] and #pathData[slotNum] >= 2
-		if slotNum == currentSlot then setBtnColor(btn, th.btnPrimary); if infoObj and infoObj.stroke then infoObj.stroke.Color = th.textMain; infoObj.stroke.Transparency = 0.1 end
-		elseif hasPath then setBtnColor(btn, th.btnOk); if infoObj and infoObj.stroke then infoObj.stroke.Color = th.strokeBtn; infoObj.stroke.Transparency = 0.25 end
-		else clearBtnOverride(btn); btn.BackgroundColor3 = th.btnNeutral; if infoObj and infoObj.stroke then infoObj.stroke.Color = th.strokeBtn; infoObj.stroke.Transparency = 0.5 end end
+		if slotNum == currentSlot then
+			btn.BackgroundColor3 = th.btnPrimary; btn.TextColor3 = th.btnAccentText
+			if infoObj and infoObj.stroke then infoObj.stroke.Color = th.btnPrimary; infoObj.stroke.Transparency = 0.1 end
+		elseif hasPath then
+			btn.BackgroundColor3 = th.btnOk; btn.TextColor3 = th.btnAccentText
+			if infoObj and infoObj.stroke then infoObj.stroke.Color = th.btnOk; infoObj.stroke.Transparency = 0.25 end
+		else
+			btn.BackgroundColor3 = th.btnNeutral; btn.TextColor3 = th.btnText
+			if infoObj and infoObj.stroke then infoObj.stroke.Color = th.strokeBtn; infoObj.stroke.Transparency = 0.45 end
+		end
 	end
 end
 
 local function updateSlotLabel()
-	local th = THEMES[currentTheme] or THEMES.rust
+	local th = THEMES[currentTheme] or THEMES.lightable
 	local tpName, walkName = tpNames[currentSlot] or ("Slot " .. currentSlot), walkNames[currentSlot] or ("Slot " .. currentSlot)
 	slotLabel.Text = savedPositions[currentSlot] and (tpName .. "  ✓") or tpName
 	slotLabel.TextColor3 = savedPositions[currentSlot] and th.textAccent or th.textMain
@@ -671,7 +697,7 @@ end
 
 local function refreshLanguageUI()
 	local shortCode = LANG_SHORT[currentLang] or string.upper(currentLang)
-	local themeLabel = (currentTheme == "wood") and tr("themeWood") or tr("themeRust")
+	local themeName = (currentTheme == "cyber") and tr("themeCyber") or tr("themeLight")
 	title.Text = tr("title"); renameBox.PlaceholderText = tr("namePh"); pathRenameBox.PlaceholderText = tr("namePh")
 	resetTpNameBtn.Text = tr("resetShort"); resetWalkNameBtn.Text = tr("resetShort"); clearOneBtn.Text = tr("delTp")
 	saveBtn.Text = tr("save"); returnBtn.Text = tr("tpNow")
@@ -680,7 +706,7 @@ local function refreshLanguageUI()
 	timerMinus.Text = tr("timeMinus"); timerPlus.Text = tr("timePlus")
 	nearToggle.Text = nearOnly and tr("nearOn") or tr("nearOff")
 	clearAllBtn.Text = tr("wipeAllSlot"); wipeWalkAllBtn.Text = tr("wipeWalkAll")
-	tpTranslateBtn.Text = string.format(tr("translate"), shortCode); themeBtn.Text = string.format(tr("themeBtn"), themeLabel)
+	tpTranslateBtn.Text = string.format(tr("translate"), shortCode); themeBtn.Text = string.format(tr("themeBtn"), themeName)
 	info.Text = tr("tpInfo"); pathInfo.Text = tr("walkInfo")
 	recordBtn.Text = isRecording and tr("stopRec") or tr("record")
 	playBtn.Text = isPlaying and not isReverseMode and tr("pause") or tr("play")
@@ -695,10 +721,11 @@ end
 local function removeMarker(slot) if worldMarkers[slot] then worldMarkers[slot]:Destroy(); worldMarkers[slot] = nil end end
 local function clearAllMarkers() for s, m in pairs(worldMarkers) do if m then m:Destroy() end; worldMarkers[s] = nil end end
 local function createOrUpdateMarker(slot, cframe)
+	local th = THEMES[currentTheme] or THEMES.lightable
 	removeMarker(slot)
-	local part = Instance.new("Part"); part.Size = Vector3.new(1.1, 1.1, 1.1); part.Anchored = true; part.CanCollide = false; part.Material = Enum.Material.Neon; part.Color = Color3.fromRGB(224, 134, 72); part.Transparency = 0.35; part.CFrame = cframe * CFrame.new(0, 3, 0); part.Name = "HamimSfyMarker_" .. slot; part.Parent = workspace
+	local part = Instance.new("Part"); part.Size = Vector3.new(1.1, 1.1, 1.1); part.Anchored = true; part.CanCollide = false; part.Material = Enum.Material.Neon; part.Color = th.markerColor; part.Transparency = 0.35; part.CFrame = cframe * CFrame.new(0, 3, 0); part.Name = "HamimSfyMarker_" .. slot; part.Parent = workspace
 	local bill = Instance.new("BillboardGui"); bill.Size = UDim2.new(0, 130, 0, 28); bill.StudsOffset = Vector3.new(0, 2.1, 0); bill.AlwaysOnTop = true; bill.Parent = part
-	local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(1, 0, 1, 0); lbl.BackgroundTransparency = 1; lbl.Text = "◈ " .. (tpNames[slot] or ("Slot " .. slot)); lbl.TextColor3 = Color3.fromRGB(255, 224, 186); lbl.TextStrokeTransparency = 0.45; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 13; lbl.Parent = bill
+	local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(1, 0, 1, 0); lbl.BackgroundTransparency = 1; lbl.Text = "◈ " .. (tpNames[slot] or ("Slot " .. slot)); lbl.TextColor3 = th.textMain; lbl.TextStrokeTransparency = 0.65; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 13; lbl.Parent = bill
 	worldMarkers[slot] = part
 end
 
@@ -764,7 +791,7 @@ local function stopPlaying(keepProgress)
 end
 local function startRecording()
 	if isPlaying then stopPlaying(false) end; stopRecording()
-	pathData[currentSlot] = {}; isRecording = true; lastSample = 0; recordBtn.Text = tr("stopRec"); setBtnColor(recordBtn, Color3.fromRGB(185, 58, 48))
+	pathData[currentSlot] = {}; isRecording = true; lastSample = 0; recordBtn.Text = tr("stopRec"); setBtnRole(recordBtn, "danger"); applyTheme()
 	recordConnection = RunService.Heartbeat:Connect(function()
 		if not isRecording then return end
 		local root, hum = getRoot(), getHumanoid(); if not root or not hum then return end
@@ -833,9 +860,9 @@ local function startPlaying(pingPong)
 
 	isReverseMode = (pingPong == true); currentPath = cleaned; currentPathIndex = math.clamp(currentPathIndex, 1, #currentPath); isPlaying = true
 	playBtn.Text = isReverseMode and tr("play") or tr("pause"); reverseBtn.Text = isReverseMode and tr("pause") or tr("reverse")
-	setBtnColor(playBtn, isReverseMode and THEMES.rust.btnOk or Color3.fromRGB(168, 92, 42))
-	setBtnColor(reverseBtn, isReverseMode and Color3.fromRGB(168, 92, 42) or THEMES.rust.btnPrimary)
-	updateSlotLabel()
+	setBtnRole(playBtn, isReverseMode and "ok" or "primary")
+	setBtnRole(reverseBtn, isReverseMode and "primary" or "ok")
+	applyTheme(); updateSlotLabel()
 	if showPathPreview then resetPreviewVisibilityForLoop() end
 
 	root.Anchored = true; hum.PlatformStand = true; root.CFrame = currentPath[currentPathIndex].cf
@@ -988,7 +1015,7 @@ end) end) end)
 local function cleanupScript() autoReturnEnabled = false; stopRecording(); stopPlaying(false); clearAllMarkers(); clearPathPreview() end
 closeBtn.MouseButton1Click:Connect(function()
 	if isClosing then return end; isClosing = true; cleanupScript(); blackoutOverlay.Visible = true
-	for i = 1, 3 do blackoutOverlay.BackgroundTransparency = 0.25; blackoutOverlay.BackgroundColor3 = (i % 2 == 1) and Color3.fromRGB(205, 108, 52) or Color3.fromRGB(115, 58, 42); task.wait(0.045); blackoutOverlay.BackgroundTransparency = 0.9; task.wait(0.03) end
+	for i = 1, 3 do blackoutOverlay.BackgroundTransparency = 0.25; blackoutOverlay.BackgroundColor3 = (i % 2 == 1) and Color3.fromRGB(24, 144, 255) or Color3.fromRGB(0, 196, 212); task.wait(0.045); blackoutOverlay.BackgroundTransparency = 0.9; task.wait(0.03) end
 	local tw = TweenService:Create(main, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.new(0, FULL_SIZE.X.Offset, 0, 2), BackgroundTransparency = 1 })
 	tw:Play(); tw.Completed:Connect(function() gui:Destroy() end)
 end)
@@ -1007,7 +1034,8 @@ minBtn.MouseButton1Click:Connect(function()
 		tw:Play(); tw.Completed:Connect(function()
 			title.TextXAlignment = Enum.TextXAlignment.Center; title.Position = UDim2.new(0, 56, 0, 4); title.Size = UDim2.new(1, -116, 0, 26)
 			minBtn.Text = "—"; minBtn.Position = UDim2.new(1, -58, 0, 5)
-			pageBtn.Visible = true; closeBtn.Visible = true; scroll.Visible = true; resizeHandle.Visible = true; isMinAnimating = false
+			pageBtn.Visible = true; closeBtn.Visible = true; scroll.Visible = true; resizeHandle.Visible = true
+			isMinAnimating = false
 		end)
 	end
 end)
@@ -1028,7 +1056,11 @@ pathRenameBox:GetPropertyChangedSignal("Text"):Connect(function() setSlotNameLiv
 resetTpNameBtn.MouseButton1Click:Connect(function() tpNames[currentSlot] = "Slot " .. currentSlot; syncNameBoxes(); updateSlotLabel(); saveCache() end)
 resetWalkNameBtn.MouseButton1Click:Connect(function() walkNames[currentSlot] = "Slot " .. currentSlot; syncNameBoxes(); updateSlotLabel(); saveCache() end)
 tpTranslateBtn.MouseButton1Click:Connect(function() currentLangIndex = (currentLangIndex % #LANG_ORDER) + 1; currentLang = LANG_ORDER[currentLangIndex]; refreshLanguageUI(); saveCache() end)
-themeBtn.MouseButton1Click:Connect(function() currentTheme = (currentTheme == "rust") and "wood" or "rust"; refreshLanguageUI(); saveCache() end)
+themeBtn.MouseButton1Click:Connect(function()
+	currentTheme = (currentTheme == "lightable") and "cyber" or "lightable"
+	refreshLanguageUI(); saveCache()
+	if showPathPreview then rebuildPathPreview() end
+end)
 clearOneBtn.MouseButton1Click:Connect(function() removeMarker(currentSlot); savedPositions[currentSlot] = nil; saveCache(); updateSlotLabel() end)
 timerPlus.MouseButton1Click:Connect(function() autoReturnTime = math.clamp(autoReturnTime + 1, 1, 500); updateTimerLabel() end)
 timerMinus.MouseButton1Click:Connect(function() autoReturnTime = math.clamp(autoReturnTime - 1, 1, 500); updateTimerLabel() end)
@@ -1039,25 +1071,42 @@ end)
 returnBtn.MouseButton1Click:Connect(function() teleportToSlot(currentSlot) end)
 autoToggle.MouseButton1Click:Connect(function()
 	autoReturnEnabled = not autoReturnEnabled
-	if autoReturnEnabled then autoToggle.Text = tr("autoTpOn"); setBtnColor(autoToggle, THEMES.rust.btnOk); autoCycleIndex = 1; lastReturn = os.clock()
-	else autoToggle.Text = tr("autoTpOff"); clearBtnOverride(autoToggle); applyTheme() end; updateTimerLabel()
+	if autoReturnEnabled then autoToggle.Text = tr("autoTpOn"); setBtnRole(autoToggle, "ok"); autoCycleIndex = 1; lastReturn = os.clock()
+	else autoToggle.Text = tr("autoTpOff"); clearBtnOverride(autoToggle) end
+	applyTheme(); updateTimerLabel()
 end)
 deathToggle.MouseButton1Click:Connect(function()
 	autoReturnOnDeath = not autoReturnOnDeath; deathToggle.Text = autoReturnOnDeath and tr("deathOn") or tr("deathOff")
-	if autoReturnOnDeath then setBtnColor(deathToggle, THEMES.rust.btnOk) else clearBtnOverride(deathToggle); applyTheme() end
+	if autoReturnOnDeath then setBtnRole(deathToggle, "ok") else clearBtnOverride(deathToggle) end
+	applyTheme()
 end)
 nearToggle.MouseButton1Click:Connect(function()
 	nearOnly = not nearOnly
-	if nearOnly then nearToggle.Text = tr("nearOn"); setBtnColor(nearToggle, THEMES.rust.btnOk)
-	else nearToggle.Text = tr("nearOff"); clearBtnOverride(nearToggle); applyTheme()
-		for _, m in pairs(worldMarkers) do if m then m.Transparency = 0.35; local b = m:FindFirstChildOfClass("BillboardGui"); if b then b.Enabled = true end end end
+	if nearOnly then
+		nearToggle.Text = tr("nearOn")
+		setBtnRole(nearToggle, "ok")
+	else
+		nearToggle.Text = tr("nearOff")
+		clearBtnOverride(nearToggle)
+		for _, m in pairs(worldMarkers) do
+			if m then
+				m.Transparency = 0.35
+				local b = m:FindFirstChildOfClass("BillboardGui")
+				if b then b.Enabled = true end
+			end
+		end
 	end
+	applyTheme()
 end)
 local function stepNear(d) NEAR_DISTANCE = math.clamp(NEAR_DISTANCE + d, NEAR_MIN, NEAR_MAX); updateNearLabel(); saveCache() end
 nearMinus.MouseButton1Click:Connect(function() stepNear(-NEAR_STEP) end); nearPlus.MouseButton1Click:Connect(function() stepNear(NEAR_STEP) end)
 recordBtn.MouseButton1Click:Connect(function() if isRecording then stopRecording() else startRecording() end end)
 playBtn.MouseButton1Click:Connect(function() startPlaying(false) end); reverseBtn.MouseButton1Click:Connect(function() startPlaying(true) end)
-loopBtn.MouseButton1Click:Connect(function() isLooping = not isLooping; loopBtn.Text = isLooping and tr("loopOn") or tr("loopOff"); if isLooping then setBtnColor(loopBtn, THEMES.rust.btnOk) else clearBtnOverride(loopBtn); applyTheme() end end)
+loopBtn.MouseButton1Click:Connect(function()
+	isLooping = not isLooping; loopBtn.Text = isLooping and tr("loopOn") or tr("loopOff")
+	if isLooping then setBtnRole(loopBtn, "ok") else clearBtnOverride(loopBtn) end
+	applyTheme()
+end)
 addPauseBtn.MouseButton1Click:Connect(function()
 	pauseLevelIndex = (pauseLevelIndex % #PAUSE_LEVELS) + 1; local sec = getCurrentPauseSec()
 	local raw = pathData[currentSlot]; if raw and #raw > 0 and type(raw[#raw]) == "table" then raw[#raw].pause = sec end
@@ -1065,7 +1114,8 @@ addPauseBtn.MouseButton1Click:Connect(function()
 end)
 previewBtn.MouseButton1Click:Connect(function()
 	showPathPreview = not showPathPreview; previewBtn.Text = showPathPreview and tr("previewOn") or tr("previewOff")
-	if showPathPreview then setBtnColor(previewBtn, THEMES.rust.btnOk) else clearBtnOverride(previewBtn); applyTheme() end; rebuildPathPreview()
+	if showPathPreview then setBtnRole(previewBtn, "ok") else clearBtnOverride(previewBtn) end
+	applyTheme(); rebuildPathPreview()
 end)
 clearPathBtn.MouseButton1Click:Connect(function() stopRecording(); stopPlaying(false); pathData[currentSlot] = nil; currentPath = nil; currentPathIndex = 1; clearPathPreview(); updateSlotLabel() end)
 
@@ -1073,12 +1123,12 @@ clearPathBtn.MouseButton1Click:Connect(function() stopRecording(); stopPlaying(f
 local nearAccum, timerAccum, fxClock = 0, 0, 0
 RunService.Heartbeat:Connect(function(dt)
 	if isClosing then return end
-	local now = os.clock(); local th = THEMES[currentTheme] or THEMES.rust
+	local now = os.clock(); local th = THEMES[currentTheme] or THEMES.lightable
 	fxClock = (fxClock + dt * 45) % 360; borderGrad.Rotation = fxClock
-	headerShimmer.Position = UDim2.new(((now * 0.35) % 1.9) - 0.5, 0, 0, 0)
 	local pulse = 0.5 + 0.5 * math.sin(now * 5.5)
-	mainStroke.Color = isRecording and Color3.fromRGB(220, 74, 58) or (isPlaying and th.textAccent or Color3.new(1, 1, 1))
-	mainStroke.Thickness = (isRecording or isPlaying) and (2 + pulse * 1.0) or (1.6 + pulse * 0.35)
+	mainStroke.Color = isRecording and Color3.fromRGB(226, 78, 96) or (isPlaying and th.textAccent or Color3.new(1, 1, 1))
+	mainStroke.Thickness = (isRecording or isPlaying) and (1.8 + pulse * 0.8) or (1.3 + pulse * 0.25)
+
 	if autoReturnEnabled then
 		timerAccum += dt; if timerAccum >= 0.1 then timerAccum = 0; updateTimerLabel() end
 		if (now - lastReturn) >= autoReturnTime then
